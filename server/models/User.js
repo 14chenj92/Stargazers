@@ -19,6 +19,11 @@ const userSchema = new Schema({
     required: true,
     minlength: 5,
   },
+  // The shared demo account can look but not change anything.
+  readOnly: {
+    type: Boolean,
+    default: false,
+  },
   thoughts: [
     {
       type: Schema.Types.ObjectId,
