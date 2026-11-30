@@ -117,7 +117,10 @@ export const constellationFacts = (id) => {
 };
 
 // A small outline of the figure, as SVG polyline points in a size x size box.
-export const thumbnail = (id, size) => {
+const thumbnails = {};
+
+export const thumbnail = (id, size = 44) => {
+  if (thumbnails[id]) return thumbnails[id];
   const lines = sky.lines[id];
   const project = projector(centerOf(lines.flat()));
   const flat = lines.map((line) => line.map(project));
@@ -125,7 +128,8 @@ export const thumbnail = (id, size) => {
   const [left, right, top, bottom] = [Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys)];
   const scale = (size - 8) / Math.max(right - left, bottom - top);
   const fit = (n, low, high) => (size / 2 + (n - (low + high) / 2) * scale).toFixed(1);
-  return flat.map((line) => line.map(([x, y]) => `${fit(x, left, right)},${fit(y, top, bottom)}`).join(' '));
+  thumbnails[id] = flat.map((line) => line.map(([x, y]) => `${fit(x, left, right)},${fit(y, top, bottom)}`).join(' '));
+  return thumbnails[id];
 };
 
 export const declination = (id) => centerOf(sky.lines[id].flat())[1];

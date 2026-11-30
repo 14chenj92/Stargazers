@@ -12,7 +12,7 @@ const LINKS = [
   ['/moonphases', 'Moon Phases'],
   ['/starcharts', 'Star Charts'],
   ['/horoscopes', 'Horoscopes'],
-  ['/stars', 'Star Talk'],
+  ['/log', 'Sky Log'],
 ];
 
 const AppNavbar = () => {
@@ -44,10 +44,7 @@ const AppNavbar = () => {
                 <NavLink key={to} className="nav-link" to={to} onClick={close}>{label}</NavLink>
               ))}
               {Auth.loggedIn() ? (
-                <>
-                  <NavLink className="nav-link nav-user" to="/me" onClick={close}>{Auth.getProfile().data.username}'s Profile</NavLink>
                   <button type="button" className="nav-link nav-button" onClick={() => Auth.logout()}>Log out</button>
-                </>
               ) : (
                 <button type="button" className="sg-btn" onClick={() => { close(); setShowModal(true); }}>
                   Log in / Sign up

@@ -187,3 +187,11 @@ test('anyone can check whether a constellation was up', async () => {
   const { data } = await run(query, { c: 'ori', t: '2026-07-15T12:00:00-07:00' });
   assert.strictEqual(data.skyCheck.visibility, 'DAYLIGHT');
 });
+
+test('accounts and passwords cannot be listed or read', async () => {
+  for (const query of ['{ users { username } }', '{ user(username: "ana") { email } }', '{ me { password } }']) {
+    assert.match((await run(query, {}, ana)).error.message, /Cannot query field/);
+  }
+  const { data } = await run('{ me { username readOnly } }', {}, demo);
+  assert.deepStrictEqual({ ...data.me }, { username: 'demo', readOnly: true });
+});

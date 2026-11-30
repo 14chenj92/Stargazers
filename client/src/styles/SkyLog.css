@@ -1,0 +1,37 @@
+.actions { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.log-stats { display: grid; gap: 1.5rem; align-items: center; justify-items: center; }
+.log-stats .facts { width: 100%; margin: 0; }
+.progress-ring { width: 150px; }
+.progress-ring circle { fill: none; stroke-width: 9; }
+.ring-track { stroke: #2b2b39; }
+.ring-value { stroke: var(--main-color); transition: stroke-dasharray 0.6s ease-out; }
+.progress-ring text { text-anchor: middle; fill: var(--text); }
+.progress-ring .ring-number { font-size: 34px; }
+.progress-ring .ring-total { font-size: 12px; fill: var(--muted); }
+.log-heading { display: flex; flex-wrap: wrap; gap: 0.75rem; align-items: center; justify-content: space-between; margin-block: 2rem 1rem; }
+.log-heading h2 { margin: 0; }
+.entry-form { margin-bottom: 1.5rem; scroll-margin-top: 90px; }
+.entry-form h2:focus, .log-heading h2:focus { outline: none !important; }
+.entry-grid { display: grid; gap: 0 1rem; }
+.entry-place { display: flex; gap: 0.5rem; }
+.entry-place input { min-width: 0; }
+.sky-check { padding: 0.75rem 1rem; border-left: 4px solid var(--line); border-radius: 6px; background: var(--field); }
+.sky-check.good { border-color: #9fe0b4; }
+.sky-check.warn { border-color: var(--main-color); }
+.entry-card { display: flex; gap: 1rem; margin-bottom: 1rem; padding: 1.25rem; }
+.entry-card .picker-thumb { flex: none; border-radius: 8px; background: #0b0c1d; }
+.entry-card .picker-thumb polyline { fill: none; stroke: var(--main-color); stroke-width: 1.2; stroke-linejoin: round; }
+.entry-body { flex: 1; min-width: 0; }
+.entry-card h3 { margin-bottom: 0.1rem; font-size: 1.3rem; }
+.entry-notes { overflow-wrap: anywhere; white-space: pre-wrap; }
+.entry-card .hint { overflow-wrap: anywhere; }
+.entry-tags { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-bottom: 1rem; padding: 0; list-style: none; }
+.entry-tags li { display: inline-flex; align-items: center; gap: 0.4rem; padding: 0.15rem 0.6rem; border-radius: 99px; background: var(--field); color: var(--secondary-color); font-size: 0.85rem; }
+.entry-tags .warn { color: var(--main-color); }
+.entry-tags .moon-icon { width: 16px; }
+.log-pages { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; justify-content: space-between; }
+@media (max-width: 479.98px) { .entry-card { flex-direction: column; } }
+@media (min-width: 576px) {
+  .entry-grid { grid-template-columns: 1fr 1fr; }
+  .log-stats { grid-template-columns: 150px 1fr; }
+}

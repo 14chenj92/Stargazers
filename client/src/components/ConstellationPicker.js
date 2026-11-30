@@ -1,4 +1,5 @@
 import React, { useEffect, useRef } from 'react';
+import Thumbnail from './Thumbnail';
 
 export const FILTERS = [
   ['All', () => true],
@@ -6,12 +7,6 @@ export const FILTERS = [
   ['North', ({ dec }) => dec >= 0],
   ['South', ({ dec }) => dec < 0],
 ];
-
-const Thumbnail = ({ lines }) => (
-  <svg className="picker-thumb" viewBox="0 0 44 44" aria-hidden="true">
-    {lines.map((points, i) => <polyline key={i} points={points} />)}
-  </svg>
-);
 
 const ConstellationPicker = ({ items, selected, onSelect, search, onSearch, filter, onFilter, onSurprise }) => {
   const listRef = useRef(null);
@@ -41,9 +36,9 @@ const ConstellationPicker = ({ items, selected, onSelect, search, onSearch, filt
         <button type="button" className="picker-surprise" onClick={onSurprise}>Surprise me</button>
       </div>
       <div className="constellation-list" ref={listRef}>
-        {items.map(({ id, name, month, thumbnail }) => (
+        {items.map(({ id, name, month }) => (
           <button key={id} type="button" aria-pressed={id === selected} onClick={() => onSelect(id)}>
-            <Thumbnail lines={thumbnail} />
+            <Thumbnail id={id} />
             <span className="picker-text">
               <span>{name}</span>
               <span className="hint">Best in {month}</span>

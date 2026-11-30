@@ -24,12 +24,6 @@ const userSchema = new Schema({
     type: Boolean,
     default: false,
   },
-  thoughts: [
-    {
-      type: Schema.Types.ObjectId,
-      ref: 'Thought',
-    },
-  ],
 });
 
 userSchema.pre('save', async function (next) {

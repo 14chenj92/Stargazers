@@ -2,7 +2,7 @@ import React, { useRef, useState } from 'react';
 import ConstellationChart from '../components/ConstellationChart';
 import ConstellationPicker, { FILTERS } from '../components/ConstellationPicker';
 import constellations from '../utils/constellations';
-import { constellationFacts, declination, thumbnail } from '../utils/starChart';
+import { constellationFacts, declination } from '../utils/starChart';
 import '../styles/StarChart.css';
 
 const ZODIAC = ['ari', 'tau', 'gem', 'cnc', 'leo', 'vir', 'lib', 'sco', 'sgr', 'cap', 'aqr', 'psc'];
@@ -14,7 +14,6 @@ const ITEMS = constellations.map(([id, name]) => ({
   ...constellationFacts(id),
   dec: declination(id),
   zodiac: ZODIAC.includes(id),
-  thumbnail: thumbnail(id, 44),
 }));
 
 const StarCharts = () => {

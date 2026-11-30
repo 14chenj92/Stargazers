@@ -1,5 +1,5 @@
 import React, { Suspense, lazy, useEffect } from "react";
-import { BrowserRouter as Router, Routes, Route, useLocation } from "react-router-dom";
+import { BrowserRouter as Router, Routes, Route, Navigate, useLocation } from "react-router-dom";
 import {
   ApolloClient,
   InMemoryCache,
@@ -8,11 +8,8 @@ import {
 } from "@apollo/client";
 import { setContext } from "@apollo/client/link/context";
 
-import Star from "./pages/SeeStar";
 import Signup from "./pages/Signup";
 import Login from "./pages/Login";
-import SingleStar from "./pages/SingleStar";
-import Profile from "./pages/Profile";
 import MoonPhases from "./pages/MoonPhases";
 import Homepage from "./pages/Homepage";
 import NotFound from "./pages/NotFound";
@@ -23,8 +20,9 @@ import Horoscopes from "./pages/Horoscopes";
 
 import { Loading } from "./components/Status";
 
-// Loaded on demand, because it brings the star catalog with it.
+// Loaded on demand, because they bring the star catalog with them.
 const StarCharts = lazy(() => import("./pages/StarCharts"));
+const SkyLog = lazy(() => import("./pages/SkyLog"));
 
 // Construct our main GraphQL API endpoint
 const httpLink = createHttpLink({
@@ -47,23 +45,16 @@ const authLink = setContext((_, { headers }) => {
 const client = new ApolloClient({
   // Set up our client to execute the `authLink` middleware prior to making the request to our GraphQL API
   link: authLink.concat(httpLink),
-  cache: new InMemoryCache({
-    typePolicies: {
-      // The server always returns the full comment list, so replace the cached one.
-      Thought: { fields: { comments: { merge: false } } },
-      User: { fields: { thoughts: { merge: false } } },
-    },
-  }),
+  cache: new InMemoryCache(),
 });
 
 const TITLES = {
-  "/stars": "Star Talk",
   "/horoscopes": "Horoscopes",
   "/moonphases": "Moon Phases",
   "/starcharts": "Star Charts",
   "/login": "Log in",
   "/signup": "Sign up",
-  "/me": "Your profile",
+  "/log": "Sky Log",
 };
 
 function RouteEffects() {
@@ -88,10 +79,8 @@ function App() {
             <Route path="/" element={<Homepage />} />
             <Route path="/login" element={<Login />} />
             <Route path="/signup" element={<Signup />} />
-            <Route path="/me" element={<Profile />} />
-            <Route path="/profiles/:username" element={<Profile />} />
-            <Route path="/thoughts/:thoughtId" element={<SingleStar />} />
-            <Route path="/stars" element={<Star />} />
+            <Route path="/log" element={<SkyLog />} />
+            <Route path="/stars" element={<Navigate to="/log" replace />} />
             <Route path="/horoscopes" element={<Horoscopes />} />
             <Route path="/moonphases" element={<MoonPhases />} />
             <Route path="/starcharts" element={<StarCharts />} />

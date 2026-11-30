@@ -25,7 +25,7 @@ const Homepage = () => {
         <div>
           <p className="accent">Look up tonight</p>
           <h1>Explore the sky above you</h1>
-          <p className="lede">Map constellations, follow the moon and share the stars you find.</p>
+          <p className="lede">Map constellations, follow the moon and log the stars you find.</p>
           <Link className="sg-btn" to="/starcharts">Explore the stars</Link>
         </div>
         <MoonTonight />
@@ -55,10 +55,10 @@ const Homepage = () => {
           art={<img src={zodiacIcons[moonSign]} alt="" />}
         />
         <HomeCard
-          link="/stars"
-          title="Star Talk"
-          live="Seen something?"
-          description="Share and discuss the stars you've seen."
+          link="/log"
+          title="Sky Log"
+          live="How many can you find?"
+          description="Keep a private journal of what you see."
           art={<img src={starTalkIcon} alt="" />}
         />
       </section>

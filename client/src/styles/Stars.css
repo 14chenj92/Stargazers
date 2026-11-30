@@ -1,5 +1,0 @@
-.star-card { margin-bottom: 1rem; }
-.star-card h3 { font-size: 1.4rem; margin-bottom: 0.25rem; }
-.star-text { overflow-wrap: anywhere; white-space: pre-wrap; }
-.actions { display: flex; flex-wrap: wrap; gap: 0.5rem; }
-.comment { padding-block: 1rem; border-top: 1px solid var(--line); }
