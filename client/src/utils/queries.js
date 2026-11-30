@@ -10,7 +10,11 @@ export const QUERY_USER = gql`
         _id
         title
         thoughtText
+        thoughtAuthor
         createdAt
+        comments {
+          _id
+        }
       }
     }
   }
@@ -24,6 +28,9 @@ export const QUERY_THOUGHTS = gql`
       thoughtText
       thoughtAuthor
       createdAt
+      comments {
+        _id
+      }
     }
   }
 `;
@@ -58,6 +65,9 @@ export const QUERY_ME = gql`
         thoughtText
         thoughtAuthor
         createdAt
+        comments {
+          _id
+        }
       }
     }
   }

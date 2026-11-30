@@ -1,124 +1,60 @@
 import React, { useState } from 'react';
-import { Link } from 'react-router-dom';
 import { useMutation } from '@apollo/client';
-
+import LoginPrompt from './LoginPrompt';
+import { ErrorNotice } from './Status';
 import { ADD_THOUGHT } from '../utils/mutations';
 import { QUERY_THOUGHTS, QUERY_ME } from '../utils/queries';
-
 import Auth from '../utils/auth';
-import '../styles/StarList.css';
 
 const StarForm = () => {
-  const [thoughtText, setThoughtText] = useState('');
   const [title, setTitle] = useState('');
-
-  const [characterCount, setCharacterCount] = useState(0);
-
-  const [addThought, { error }] = useMutation(ADD_THOUGHT, {
-    update(cache, { data: { addThought } }) {
-      try {
-        const { thoughts } = cache.readQuery({ query: QUERY_THOUGHTS });
-
-        cache.writeQuery({
-          query: QUERY_THOUGHTS,
-          data: { thoughts: [addThought, ...thoughts] },
-        });
-      } catch (e) {
-        console.log("hello")
-      }
-
-      // update me object's cache
-      const { me } = cache.readQuery({ query: QUERY_ME });
-      cache.writeQuery({
-        query: QUERY_ME,
-        data: { me: { ...me, thoughts: [...me.thoughts, addThought] } },
-      });
+  const [thoughtText, setThoughtText] = useState('');
+  const [addThought, { error, loading }] = useMutation(ADD_THOUGHT, {
+    update(cache, { data: { addThought: added } }) {
+      // Either query may not be cached yet; returning undefined leaves it alone.
+      cache.updateQuery({ query: QUERY_THOUGHTS }, (data) =>
+        data ? { thoughts: [added, ...data.thoughts] } : undefined
+      );
+      cache.updateQuery({ query: QUERY_ME }, (data) =>
+        data?.me ? { me: { ...data.me, thoughts: [...data.me.thoughts, added] } } : undefined
+      );
     },
   });
 
-  const handleFormSubmit = async (event) => {
+  const handleSubmit = async (event) => {
     event.preventDefault();
-
     try {
-      const { data } = await addThought({
-        variables: {
-          thoughtText,
-          title,
-          thoughtAuthor: Auth.getProfile().data.username,
-        },
-      });
-
-      setThoughtText('');
+      await addThought({ variables: { title: title.trim(), thoughtText: thoughtText.trim() } });
       setTitle('');
-
-    } catch (err) {
-      console.error(err);
-    }
-  };
-
-  const handleChange = (event) => {
-    const { name, value } = event.target;
-
-    if (name === 'thoughtText' && value.length <= 280) {
-      setThoughtText(value);
-      setCharacterCount(value.length);
-    }
-    if (name === 'titleText') {
-      setTitle(value);
+      setThoughtText('');
+    } catch {
+      // `error` from useMutation is shown below.
     }
   };
 
   return (
-    <div className="login-box">
+    <section className="panel mb-4">
       <h2>What stars did you see?</h2>
-
       {Auth.loggedIn() ? (
-        <>
-          <p
-            className={` ${
-              characterCount <= 100 || error ? 'text-danger' : ''
-            }`}
-          >
-            Character Count: {characterCount}/280
-          </p>
-          <form
-            className="flex-row justify-center justify-space-between-md align-center"
-            onSubmit={handleFormSubmit}
-          >
-            <div className="col-12 col-lg-9">
-              <textarea
-                name="titleText"
-                placeholder="Post your Title..."
-                value={title}
-                className="form-input mb-4"
-                onChange={handleChange}
-              ></textarea>
-            </div>
-            <div className="col-12 col-lg-9">
-              <textarea
-                name="thoughtText"
-                placeholder="Post your description..."
-                value={thoughtText}
-                className="form-input w-50 mb-3"
-                style={{ lineHeight: '1.5', resize: 'vertical' }}
-                onChange={handleChange}
-              ></textarea>
-            </div>
-
-            <div className="col-12 col-lg-3">
-              <button className="btn postBtn" type="submit">
-                Add Star
-              </button>
-            </div>
-          </form>
-        </>
+        <form onSubmit={handleSubmit}>
+          <div className="field">
+            <label htmlFor="star-title">Title</label>
+            <input id="star-title" required value={title} onChange={(e) => setTitle(e.target.value)} />
+          </div>
+          <div className="field">
+            <label htmlFor="star-text">Description</label>
+            <textarea id="star-text" required maxLength={280} aria-describedby="star-count" value={thoughtText} onChange={(e) => setThoughtText(e.target.value)} />
+            <span id="star-count" className="hint">{thoughtText.length}/280</span>
+          </div>
+          {error && <ErrorNotice>{error.message}</ErrorNotice>}
+          <button className="sg-btn" type="submit" disabled={loading || !title.trim() || !thoughtText.trim()}>
+            {loading ? 'Posting…' : 'Post star'}
+          </button>
+        </form>
       ) : (
-        <p>
-          You need to be logged in to post. Please{' '}
-          <Link to="/login">login</Link> or <Link to="/signup">signup.</Link>
-        </p>
+        <LoginPrompt action="post a star" />
       )}
-    </div>
+    </section>
   );
 };
 

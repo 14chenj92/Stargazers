@@ -51,7 +51,27 @@ export const ADD_COMMENT = gql`
       comments {
         _id
         commentText
+        commentAuthor
         createdAt
+      }
+    }
+  }
+`;
+
+export const REMOVE_THOUGHT = gql`
+  mutation removeThought($thoughtId: ID!) {
+    removeThought(thoughtId: $thoughtId) {
+      _id
+    }
+  }
+`;
+
+export const REMOVE_COMMENT = gql`
+  mutation removeComment($thoughtId: ID!, $commentId: ID!) {
+    removeComment(thoughtId: $thoughtId, commentId: $commentId) {
+      _id
+      comments {
+        _id
       }
     }
   }

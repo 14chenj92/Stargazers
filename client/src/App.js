@@ -1,5 +1,5 @@
-import React from "react";
-import { BrowserRouter as Router, Routes, Route } from "react-router-dom";
+import React, { useEffect } from "react";
+import { BrowserRouter as Router, Routes, Route, useLocation } from "react-router-dom";
 import {
   ApolloClient,
   InMemoryCache,
@@ -16,8 +16,10 @@ import Profile from "./pages/Profile";
 import MoonPhases from "./pages/MoonPhases";
 import StarCharts from "./pages/StarCharts";
 import Homepage from "./pages/Homepage";
+import NotFound from "./pages/NotFound";
 
 import Navbar from "./components/Navbar";
+import Footer from "./components/Footer";
 import Horoscopes from "./pages/Horoscopes";
 
 // Construct our main GraphQL API endpoint
@@ -41,13 +43,40 @@ const authLink = setContext((_, { headers }) => {
 const client = new ApolloClient({
   // Set up our client to execute the `authLink` middleware prior to making the request to our GraphQL API
   link: authLink.concat(httpLink),
-  cache: new InMemoryCache(),
+  cache: new InMemoryCache({
+    typePolicies: {
+      // The server always returns the full comment list, so replace the cached one.
+      Thought: { fields: { comments: { merge: false } } },
+      User: { fields: { thoughts: { merge: false } } },
+    },
+  }),
 });
+
+const TITLES = {
+  "/stars": "Star Talk",
+  "/horoscopes": "Horoscopes",
+  "/moonphases": "Moon Phases",
+  "/starcharts": "Star Charts",
+  "/login": "Log in",
+  "/signup": "Sign up",
+  "/me": "Your profile",
+};
+
+function RouteEffects() {
+  const { pathname } = useLocation();
+  useEffect(() => {
+    window.scrollTo(0, 0);
+    const title = TITLES[pathname];
+    document.title = title ? `${title} | Stargazers` : "Stargazers";
+  }, [pathname]);
+  return null;
+}
 
 function App() {
   return (
     <ApolloProvider client={client}>
       <Router>
+        <RouteEffects />
         <Navbar />
         <div className="container">
           <Routes>
@@ -61,8 +90,10 @@ function App() {
             <Route path="/horoscopes" element={<Horoscopes />} />
             <Route path="/moonphases" element={<MoonPhases />} />
             <Route path="/starcharts" element={<StarCharts />} />
+            <Route path="*" element={<NotFound />} />
           </Routes>
         </div>
+        <Footer />
       </Router>
     </ApolloProvider>
   );

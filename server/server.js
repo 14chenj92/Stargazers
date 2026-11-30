@@ -35,8 +35,13 @@ const geocoder = NodeGeocoder(options);
 // Using callback
 app.post('/api/location', async (req, res) => {
   const address = req.body.address;
-  const locationData = await geocoder.geocode(address);
-  res.json(locationData);
+  try {
+    const locationData = await geocoder.geocode(address);
+    res.json(locationData);
+  } catch (error) {
+    console.error('Geocoding failed');
+    res.status(502).json({ message: 'Location lookup failed' });
+  }
 });
 
 

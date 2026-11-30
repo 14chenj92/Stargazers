@@ -1,87 +1,43 @@
 import React, { useState } from 'react';
-import { Link } from 'react-router-dom';
 import { useMutation } from '@apollo/client';
-import "../../styles/StarList.css";
-
+import LoginPrompt from '../LoginPrompt';
+import { ErrorNotice } from '../Status';
 import { ADD_COMMENT } from '../../utils/mutations';
-
 import Auth from '../../utils/auth';
 
 const CommentForm = ({ thoughtId }) => {
   const [commentText, setCommentText] = useState('');
-  const [characterCount, setCharacterCount] = useState(0);
+  const [addComment, { error, loading }] = useMutation(ADD_COMMENT);
 
-  const [addComment, { error }] = useMutation(ADD_COMMENT);
-
-  const handleFormSubmit = async (event) => {
+  const handleSubmit = async (event) => {
     event.preventDefault();
-
     try {
-      const {  } = await addComment({
-        variables: {
-          thoughtId,
-          commentText,
-          commentAuthor: Auth.getProfile().data.username,
-        },
-      });
-
+      await addComment({ variables: { thoughtId, commentText: commentText.trim() } });
       setCommentText('');
-    } catch (err) {
-      console.error(err);
-    }
-  };
-
-  const handleChange = (event) => {
-    const { name, value } = event.target;
-
-    if (name === 'commentText' && value.length <= 280) {
-      setCommentText(value);
-      setCharacterCount(value.length);
+    } catch {
+      // `error` from useMutation is shown below.
     }
   };
 
   return (
-    <div className="comment-box">
-      <h2>What are your thoughts on this star?</h2>
+    <section className="panel mt-4">
+      <h2>Add a comment</h2>
       {Auth.loggedIn() ? (
-        <>
-          <p
-            className={`mt-3 mb-3 ${
-              characterCount === 280 || error ? 'text-danger' : ''
-            }`}
-          >
-            Character Count: {characterCount}/280
-            {error && <span className="ml-2">{error.message}</span>}
-          </p>
-          <form
-            className="flex-row justify-center justify-space-between-md align-center"
-            onSubmit={handleFormSubmit}
-          >
-            <div className="col-12 col-lg-9">
-              <textarea
-                name="commentText"
-                placeholder="Add your comment..."
-                value={commentText}
-                className="form-input w-50"
-                style={{ lineHeight: '1.5', resize: 'vertical' }}
-                onChange={handleChange}
-              ></textarea>
-            </div>
-
-            <div className="col-12 mt-3">
-              <button className="btn" type="submit">
-                Add Comment
-              </button>
-            </div>
-          </form>
-        </>
+        <form onSubmit={handleSubmit}>
+          <div className="field">
+            <label htmlFor="comment-text">Your thoughts on this star</label>
+            <textarea id="comment-text" required maxLength={280} aria-describedby="comment-count" value={commentText} onChange={(e) => setCommentText(e.target.value)} />
+            <span id="comment-count" className="hint">{commentText.length}/280</span>
+          </div>
+          {error && <ErrorNotice>{error.message}</ErrorNotice>}
+          <button className="sg-btn" type="submit" disabled={loading || !commentText.trim()}>
+            {loading ? 'Posting…' : 'Post comment'}
+          </button>
+        </form>
       ) : (
-        <p>
-          You need to be logged in to share your thoughts. Please{' '}
-          <Link to="/login">login</Link> or <Link to="/signup">signup.</Link>
-        </p>
+        <LoginPrompt action="comment" />
       )}
-    </div>
+    </section>
   );
 };
 
