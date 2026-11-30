@@ -50,3 +50,11 @@ export const REMOVE_ENTRY = gql`
     }
   }
 `;
+
+export const DEMO_LOGIN = gql`
+  mutation demoLogin {
+    demoLogin {
+      token
+    }
+  }
+`;

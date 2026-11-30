@@ -8,6 +8,9 @@ import { CONDITIONS, EQUIPMENT, VISIBILITY, constellationName } from '../utils/s
 import { REMOVE_ENTRY } from '../utils/mutations';
 import { LOG_STATS, MY_ENTRIES } from '../utils/queries';
 
+// A constellation is found once it's logged when it could have been seen.
+const COUNTS = ['UP', 'LOW'];
+
 export const EntryView = ({ entry, children }) => {
   const { constellation, observedAt, place, latitude, conditions, equipment, notes, sky } = entry;
   const below = sky.visibility === 'BELOW_HORIZON';
@@ -25,6 +28,7 @@ export const EntryView = ({ entry, children }) => {
           <li className={sky.visibility === 'UP' ? '' : 'warn'}>
             {VISIBILITY[sky.visibility]}{!below && ` · ${sky.altitude}° ${sky.direction}`}
           </li>
+          {!COUNTS.includes(sky.visibility) && <li className="warn">Doesn't count toward 88</li>}
           <li>{CONDITIONS[conditions]}</li>
           <li>{EQUIPMENT[equipment]}</li>
         </ul>
@@ -34,7 +38,7 @@ export const EntryView = ({ entry, children }) => {
   );
 };
 
-const EntryCard = ({ entry, onEdit, onRemoved }) => {
+const EntryCard = ({ entry, readOnly, onEdit, onRemoved }) => {
   const [remove, { loading, error }] = useMutation(REMOVE_ENTRY, {
     refetchQueries: [MY_ENTRIES, LOG_STATS],
     awaitRefetchQueries: true,
@@ -49,6 +53,8 @@ const EntryCard = ({ entry, onEdit, onRemoved }) => {
     }
     onRemoved();
   };
+
+  if (readOnly) return <EntryView entry={entry} />;
 
   return (
     <EntryView entry={entry}>

@@ -1,8 +1,12 @@
 import React, { useRef, useState } from 'react';
+import { Link } from 'react-router-dom';
+import { useQuery } from '@apollo/client';
 import ConstellationChart from '../components/ConstellationChart';
 import ConstellationPicker, { FILTERS } from '../components/ConstellationPicker';
 import constellations from '../utils/constellations';
 import { constellationFacts, declination } from '../utils/starChart';
+import { LOG_STATS } from '../utils/queries';
+import Auth from '../utils/auth';
 import '../styles/StarChart.css';
 
 const ZODIAC = ['ari', 'tau', 'gem', 'cnc', 'leo', 'vir', 'lib', 'sco', 'sgr', 'cap', 'aqr', 'psc'];
@@ -21,14 +25,21 @@ const StarCharts = () => {
   const [search, setSearch] = useState('');
   const [filter, setFilter] = useState('All');
   const chartRef = useRef(null);
-  const current = ITEMS.find(({ id }) => id === selected);
+  const loggedIn = Auth.loggedIn();
+  // The charts work without the server, so a failure here just means no stars.
+  const { data } = useQuery(LOG_STATS, { skip: !loggedIn, fetchPolicy: 'cache-and-network' });
+  const found = data?.logStats.found || [];
+  const items = ITEMS.map((item) => ({ ...item, found: found.includes(item.id) }));
+  const filters = loggedIn ? FILTERS : FILTERS.filter(([label]) => label !== 'Found');
+  const current = items.find(({ id }) => id === selected);
   const { name, brightest, month, visible } = current;
 
   // The arrows and Surprise me stay within the chosen filter.
-  const pool = ITEMS.filter(FILTERS.find(([label]) => label === filter)[1]);
+  const pool = items.filter(FILTERS.find(([label]) => label === filter)[1]);
   const matches = pool.filter((item) => item.name.toLowerCase().includes(search.trim().toLowerCase()));
 
   const step = (by) => {
+    if (!pool.length) return;
     const at = pool.indexOf(current);
     const next = at < 0 ? 0 : (at + by + pool.length) % pool.length;
     setSearch('');
@@ -50,6 +61,7 @@ const StarCharts = () => {
 
   const surprise = () => {
     const others = pool.filter((item) => item !== current);
+    if (!others.length) return;
     setSearch('');
     select(others[Math.floor(Math.random() * others.length)].id);
   };
@@ -67,6 +79,7 @@ const StarCharts = () => {
             search={search}
             onSearch={setSearch}
             filter={filter}
+            filters={filters}
             onFilter={setFilter}
             onSurprise={surprise}
           />
@@ -83,6 +96,10 @@ const StarCharts = () => {
             <div><dt>Highest around 9 PM in</dt><dd>{month}</dd></div>
             <div><dt>Stars to magnitude 6</dt><dd>{visible}</dd></div>
           </dl>
+          <div className="chart-log">
+            {current.found && <span className="chart-found">★ In your log</span>}
+            <Link className="sg-btn ghost" to={`/log?new=${selected}`}>Log this</Link>
+          </div>
         </section>
       </div>
     </main>

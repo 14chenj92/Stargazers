@@ -35,3 +35,4 @@
   .entry-grid { grid-template-columns: 1fr 1fr; }
   .log-stats { grid-template-columns: 150px 1fr; }
 }
+.log-demo { display: flex; flex-wrap: wrap; gap: 0.75rem; align-items: center; justify-content: space-between; }

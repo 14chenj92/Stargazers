@@ -71,7 +71,14 @@ const stats = async (user) => {
     {
       $facet: {
         constellations: [
-          { $group: { _id: '$constellation', count: { $sum: 1 } } },
+          {
+            $group: {
+              _id: '$constellation',
+              count: { $sum: 1 },
+              // True if any sighting was possible: above the horizon, in a dark sky.
+              seen: { $max: { $in: ['$sky.visibility', ['UP', 'LOW']] } },
+            },
+          },
           { $sort: { count: -1, _id: 1 } },
         ],
         months: [
@@ -84,7 +91,7 @@ const stats = async (user) => {
   const counts = result.constellations.map(({ _id, count }) => ({ constellation: _id, count }));
   return {
     total: counts.reduce((sum, { count }) => sum + count, 0),
-    found: counts.map(({ constellation }) => constellation).sort(),
+    found: result.constellations.filter(({ seen }) => seen).map(({ _id }) => _id).sort(),
     mostSeen: counts[0] || null,
     byMonth: result.months.map(({ _id, count }) => ({ month: _id, count })),
   };

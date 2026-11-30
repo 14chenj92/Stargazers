@@ -5,6 +5,7 @@ const { ApolloServer } = require('apollo-server-express');
 const { MongoMemoryServer } = require('mongodb-memory-server');
 const { typeDefs, resolvers } = require('../schemas');
 const { Entry, User } = require('../models');
+const { seedDemo } = require('../seeders/demo');
 
 // A throwaway local database. Nothing here reads the real connection settings.
 let database;
@@ -194,4 +195,47 @@ test('accounts and passwords cannot be listed or read', async () => {
   }
   const { data } = await run('{ me { username readOnly } }', {}, demo);
   assert.deepStrictEqual({ ...data.me }, { username: 'demo', readOnly: true });
+});
+
+test('only sightings that were possible count as found', async () => {
+  await add({ constellation: 'cru' }); // never rises in San Francisco
+  await add({ observedAt: '2026-01-25T14:00:00-08:00' }); // daylight
+  let { found, total } = (await run(STATS, {}, ana)).data.logStats;
+  assert.deepStrictEqual([found, total], [[], 2]);
+  await add(); // Orion again, at night
+  ({ found, total } = (await run(STATS, {}, ana)).data.logStats);
+  assert.deepStrictEqual([found, total], [['ori'], 3]);
+});
+
+const DEMO = 'mutation { demoLogin { token user { username readOnly } } }';
+
+test('the demo seed is safe to repeat and leaves everyone else alone', async () => {
+  await User.deleteMany({ readOnly: true });
+  assert.ok((await run(DEMO)).error);
+  await add();
+  await seedDemo();
+  const { _id } = await seedDemo();
+  assert.strictEqual(await User.countDocuments({ readOnly: true }), 1);
+  assert.strictEqual(await Entry.countDocuments({ user: _id }), 20);
+  assert.strictEqual(await Entry.countDocuments({ user: ana._id }), 1);
+});
+
+test('every demo sighting was really possible', async () => {
+  await User.deleteMany({ readOnly: true });
+  const { _id } = await seedDemo();
+  const entries = await Entry.find({ user: _id });
+  entries.forEach(({ constellation, observedAt, sky }) => {
+    assert.ok(['UP', 'LOW'].includes(sky.visibility), `${constellation} ${observedAt.toISOString()} ${sky.visibility}`);
+  });
+  const { found } = (await run(STATS, {}, { _id: String(_id) })).data.logStats;
+  assert.strictEqual(found.length, 19);
+});
+
+test('demoLogin opens an account that cannot write', async () => {
+  await User.deleteMany({ readOnly: true });
+  const { _id } = await seedDemo();
+  const { data } = await run(DEMO);
+  assert.strictEqual(data.demoLogin.user.readOnly, true);
+  const { error } = await run(ADD, { input: input() }, { _id: String(_id), readOnly: false });
+  assert.strictEqual(error.extensions.code, 'FORBIDDEN');
 });

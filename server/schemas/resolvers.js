@@ -18,6 +18,11 @@ const resolvers = {
       const token = signToken(user);
       return { token, user };
     },
+    demoLogin: async () => {
+      const user = await User.findOne({ readOnly: true });
+      if (!user) throw new AuthenticationError('The demo is not set up.');
+      return { token: signToken(user), user };
+    },
     login: async (parent, { email, password }) => {
       const user = await User.findOne({ email });
 

@@ -19,6 +19,8 @@ const typeDefs = gql`
 
   type Mutation {
     addUser(username: String!, email: String!, password: String!): Auth
+    "Opens the shared read-only account"
+    demoLogin: Auth
     login(email: String!, password: String!): Auth
   }
 `;

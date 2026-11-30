@@ -15,8 +15,8 @@
 .picker { display: flex; flex-direction: column; padding: 1rem; }
 .picker-search { width: 100%; min-height: 44px; padding: 0.5rem 0.9rem; border: 1px solid var(--field-line); border-radius: 99px; background: var(--field); color: var(--text); color-scheme: dark; }
 .picker-search::placeholder { color: #9493a3; }
-.picker-filters { display: grid; grid-template-columns: repeat(4, 1fr); margin-top: 0.75rem; padding: 3px; border-radius: 99px; background: var(--field); }
-.picker-filters button { min-height: 38px; padding: 0; border: 0; border-radius: 99px; background: none; color: var(--muted); font-size: 0.9rem; }
+.picker-filters { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; margin-top: 0.75rem; padding: 3px; border-radius: 99px; background: var(--field); }
+.picker-filters button { min-height: 38px; padding: 0; border: 0; border-radius: 99px; background: none; color: var(--muted); font-size: 0.85rem; }
 .picker-filters button:hover { color: var(--main-color); }
 .picker-filters button[aria-pressed="true"] { background: var(--main-color); color: #16130d; font-weight: 700; }
 .picker-bar { display: flex; align-items: center; justify-content: space-between; margin-block: 0.4rem; padding-inline: 0.25rem; }
@@ -30,6 +30,9 @@
 .picker-thumb { flex: none; width: 44px; height: 44px; border-radius: 8px; background: #0b0c1d; }
 .picker-thumb polyline { fill: none; stroke: #8d93c4; stroke-width: 1.2; stroke-linejoin: round; }
 .constellation-list button:hover polyline, .constellation-list button[aria-pressed="true"] polyline { stroke: var(--main-color); }
+.picker-found { margin-left: auto; color: var(--main-color); }
+.chart-log { display: flex; flex-wrap: wrap; gap: 0.75rem; align-items: center; justify-content: flex-end; margin-top: 1rem; }
+.chart-found { color: var(--main-color); font-weight: 600; }
 .picker-text { display: flex; flex-direction: column; min-width: 0; line-height: 1.3; }
 .picker-text .hint { font-size: 0.8rem; }
 @media (min-width: 992px) {

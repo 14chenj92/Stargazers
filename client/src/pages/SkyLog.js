@@ -1,10 +1,12 @@
 import React, { useRef, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useLocation, useSearchParams } from 'react-router-dom';
 import { useQuery } from '@apollo/client';
+import DemoButton from '../components/DemoButton';
 import EntryCard, { EntryView } from '../components/EntryCard';
 import EntryForm from '../components/EntryForm';
 import ProgressRing from '../components/ProgressRing';
 import { ErrorNotice, Skeletons } from '../components/Status';
+import constellations from '../utils/constellations';
 import { constellationName } from '../utils/skyLog';
 import { LOG_STATS, MY_ENTRIES } from '../utils/queries';
 import Auth from '../utils/auth';
@@ -25,14 +27,16 @@ const EXAMPLE = {
 };
 
 const Intro = () => {
-  const state = { from: '/log' };
+  const { pathname, search } = useLocation();
+  const state = { from: pathname + search };
   return (
     <>
       <section className="panel log-intro">
         <h2>Keep track of what you find</h2>
         <p>Log the constellations you see. We work out the moon, how high it was, and whether it was really up.</p>
         <div className="actions">
-          <Link className="sg-btn" to="/signup" state={state}>Start your log</Link>
+          <DemoButton className="sg-btn" />
+          <Link className="sg-btn ghost" to="/signup" state={state}>Start your log</Link>
           <Link className="sg-btn ghost" to="/login" state={state}>Log in</Link>
         </div>
       </section>
@@ -61,7 +65,11 @@ const Stats = ({ stats }) => (
 
 const MyLog = () => {
   const [offset, setOffset] = useState(0);
-  const [editing, setEditing] = useState(null); // an entry, 'new', or null
+  // Star Charts links here with ?new=<constellation>.
+  const [params, setParams] = useSearchParams();
+  const wanted = constellations.some(([id]) => id === params.get('new')) ? params.get('new') : null;
+  const [editing, setEditing] = useState(wanted ? 'new' : null); // an entry, 'new', or null
+  const demo = Auth.isDemo();
   const headingRef = useRef(null);
   const stats = useQuery(LOG_STATS, { fetchPolicy: 'cache-and-network' });
   const list = useQuery(MY_ENTRIES, { variables: { limit: PAGE, offset }, fetchPolicy: 'cache-and-network' });
@@ -78,6 +86,7 @@ const MyLog = () => {
 
   const close = () => {
     setEditing(null);
+    if (params.has('new')) setParams({}, { replace: true });
     headingRef.current.focus();
   };
 
@@ -93,6 +102,12 @@ const MyLog = () => {
 
   return (
     <>
+      {demo && (
+        <div className="notice log-demo">
+          <span>You're exploring the demo log. It's read-only, so look around freely.</span>
+          <button type="button" className="sg-btn ghost" onClick={() => Auth.leaveDemo()}>Start your own</button>
+        </div>
+      )}
       <Stats stats={stats.data.logStats} />
       <div className="log-heading">
         <h2 ref={headingRef} tabIndex={-1}>Your entries</h2>
@@ -102,12 +117,14 @@ const MyLog = () => {
         <EntryForm
           key={editing === 'new' ? 'new' : editing._id}
           entry={editing === 'new' ? null : editing}
+          constellation={wanted || undefined}
+          readOnly={demo}
           onDone={saved}
           onCancel={close}
         />
       )}
       {!total && !editing && <p className="lede">Nothing here yet. Step outside, find a constellation and add your first entry.</p>}
-      {entries.map((entry) => <EntryCard key={entry._id} entry={entry} onEdit={setEditing} onRemoved={removed} />)}
+      {entries.map((entry) => <EntryCard key={entry._id} entry={entry} readOnly={demo} onEdit={setEditing} onRemoved={removed} />)}
       {total > PAGE && (
         <nav className="log-pages" aria-label="Entries">
           <button type="button" className="sg-btn ghost" disabled={offset === 0} onClick={() => setOffset(Math.max(0, offset - PAGE))}>← Newer</button>

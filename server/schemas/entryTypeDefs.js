@@ -67,6 +67,7 @@ module.exports = gql`
 
   type LogStats {
     total: Int!
+    "Constellations logged at least once when they could have been seen"
     found: [String!]!
     mostSeen: ConstellationCount
     byMonth: [MonthCount!]!

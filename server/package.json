@@ -7,6 +7,7 @@
     "start": "node server.js",
     "watch": "nodemon",
     "seed": "node seeders/seed.js",
+    "dev:local": "node dev/local.js",
     "test": "node --test"
   },
   "keywords": [],

@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { useMutation } from '@apollo/client';
 import { ADD_USER, LOGIN_USER } from '../utils/mutations';
+import DemoButton from './DemoButton';
 import { ErrorNotice } from './Status';
 import Auth from '../utils/auth';
 
@@ -54,6 +55,7 @@ const AuthForm = ({ mode, idPrefix = mode, destination = '/' }) => {
       <button className="sg-btn block" type="submit" disabled={loading}>
         {loading ? 'Please wait…' : signup ? 'Create account' : 'Log in'}
       </button>
+      {!signup && <div className="mt-2"><DemoButton className="sg-btn ghost block" /></div>}
     </form>
   );
 };

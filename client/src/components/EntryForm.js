@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { useMutation, useQuery } from '@apollo/client';
 import { ErrorNotice } from './Status';
 import { geocode } from '../utils/astronomy';
+import Auth from '../utils/auth';
 import constellations from '../utils/constellations';
 import { CONDITIONS, EQUIPMENT, VISIBILITY, constellationName, fromInput, toInput } from '../utils/skyLog';
 import { ADD_ENTRY, UPDATE_ENTRY } from '../utils/mutations';
@@ -32,7 +33,7 @@ const SkyCheck = ({ constellation, observedAt, coords }) => {
   return <p className={`sky-check ${tone}`} role="status">{message}</p>;
 };
 
-const EntryForm = ({ entry, constellation = 'ori', onDone, onCancel }) => {
+const EntryForm = ({ entry, readOnly = false, constellation = 'ori', onDone, onCancel }) => {
   const [form, setForm] = useState(() => ({
     constellation: entry?.constellation || constellation,
     when: toInput(entry ? entry.observedAt : Date.now()),
@@ -118,7 +119,7 @@ const EntryForm = ({ entry, constellation = 'ori', onDone, onCancel }) => {
 
   const handleSubmit = async (event) => {
     event.preventDefault();
-    if (loading || finding) return;
+    if (readOnly || loading || finding) return;
     const where = coords || (await findPlace());
     if (!where) return;
     const { when, place, notes, ...rest } = form;
@@ -178,7 +179,11 @@ const EntryForm = ({ entry, constellation = 'ori', onDone, onCancel }) => {
       </div>
       {problem && <ErrorNotice>{problem}</ErrorNotice>}
       <div className="actions">
-        <button type="submit" className="sg-btn" disabled={loading || finding}>{loading ? 'Saving…' : 'Save entry'}</button>
+        {readOnly ? (
+          <button type="button" className="sg-btn" onClick={() => Auth.leaveDemo()}>Sign up to save</button>
+        ) : (
+          <button type="submit" className="sg-btn" disabled={loading || finding}>{loading ? 'Saving…' : 'Save entry'}</button>
+        )}
         <button type="button" className="sg-btn ghost" onClick={onCancel}>Cancel</button>
       </div>
     </form>
