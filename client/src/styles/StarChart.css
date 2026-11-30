@@ -41,3 +41,13 @@
   .chart-facts div { flex-direction: column; gap: 0; }
   .chart-facts dd { text-align: left; }
 }
+
+/* Stars fade in, lines trace themselves, then names appear. Without animation everything simply shows. */
+.chart-stars { animation: chart-fade 0.4s ease-out backwards; }
+.chart-line { animation: chart-trace 0.5s ease-in-out backwards; }
+.chart-labels { animation: chart-fade 0.3s ease-out 1.1s backwards; }
+@keyframes chart-fade { from { opacity: 0; } }
+@keyframes chart-trace {
+  from { stroke-dasharray: 1; stroke-dashoffset: 1; }
+  to { stroke-dasharray: 1; stroke-dashoffset: 0; }
+}

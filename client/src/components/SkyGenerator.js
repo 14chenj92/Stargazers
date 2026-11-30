@@ -14,7 +14,7 @@ const EXAMPLES = [
 const DEFAULT_PLACE = ['San Francisco', 37.7749, -122.4194];
 
 // Shared location/date form and result panel. `generate(observer, cancelSignal)` resolves to an image URL.
-const SkyGenerator = ({ title, intro, buttonLabel, emptyIcon, emptyText, imageAlt, generate, result: Result, dateShortcuts = [], children }) => {
+const SkyGenerator = ({ title, intro, buttonLabel, imageAlt, generate, result: Result, preview: Preview, dateShortcuts = [], children }) => {
   const [city, setCity] = useState('');
   const [latitude, setLatitude] = useState('');
   const [longitude, setLongitude] = useState('');
@@ -193,17 +193,14 @@ const SkyGenerator = ({ title, intro, buttonLabel, emptyIcon, emptyText, imageAl
             City searches are sent to LocationIQ, and coordinates to AstronomyAPI, to create your image.
           </p>
         </form>
-        <section ref={resultRef} className="panel generator-result" aria-live="polite" aria-label="Result">
+        <section ref={resultRef} className="panel generator-result" aria-live={status || image ? 'polite' : 'off'} aria-label="Result">
           {error && <ErrorNotice>{error}</ErrorNotice>}
           {status ? (
             <Loading label={status} />
           ) : image ? (
             <Result {...image} />
           ) : (
-            <div className="generator-empty">
-              <img src={emptyIcon} alt="" />
-              <p className="accent">{emptyText}</p>
-            </div>
+            <Preview date={date} onDate={setDate} south={Number(latitude) < 0} />
           )}
         </section>
       </div>
