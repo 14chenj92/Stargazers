@@ -1,4 +1,4 @@
-import React, { useEffect } from "react";
+import React, { Suspense, lazy, useEffect } from "react";
 import { BrowserRouter as Router, Routes, Route, useLocation } from "react-router-dom";
 import {
   ApolloClient,
@@ -14,13 +14,17 @@ import Login from "./pages/Login";
 import SingleStar from "./pages/SingleStar";
 import Profile from "./pages/Profile";
 import MoonPhases from "./pages/MoonPhases";
-import StarCharts from "./pages/StarCharts";
 import Homepage from "./pages/Homepage";
 import NotFound from "./pages/NotFound";
 
 import Navbar from "./components/Navbar";
 import Footer from "./components/Footer";
 import Horoscopes from "./pages/Horoscopes";
+
+import { Loading } from "./components/Status";
+
+// Loaded on demand, because it brings the star catalog with it.
+const StarCharts = lazy(() => import("./pages/StarCharts"));
 
 // Construct our main GraphQL API endpoint
 const httpLink = createHttpLink({
@@ -79,6 +83,7 @@ function App() {
         <RouteEffects />
         <Navbar />
         <div className="container">
+          <Suspense fallback={<Loading />}>
           <Routes>
             <Route path="/" element={<Homepage />} />
             <Route path="/login" element={<Login />} />
@@ -92,6 +97,7 @@ function App() {
             <Route path="/starcharts" element={<StarCharts />} />
             <Route path="*" element={<NotFound />} />
           </Routes>
+          </Suspense>
         </div>
         <Footer />
       </Router>

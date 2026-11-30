@@ -13,7 +13,8 @@ const Footer = () => (
         </a>
       </div>
       <p className="hint">
-        Moon and star images by <a href="https://astronomyapi.com" target="_blank" rel="noopener noreferrer">AstronomyAPI</a>.
+        Moon images by <a href="https://astronomyapi.com" target="_blank" rel="noopener noreferrer">AstronomyAPI</a>.
+        {' '}Star data from <a href="/star-data-license.txt">d3-celestial</a>.
         <br />
         <a href="https://locationiq.com" target="_blank" rel="noopener noreferrer">Search by LocationIQ.com</a>.
         <br />

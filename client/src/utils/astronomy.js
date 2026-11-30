@@ -95,10 +95,3 @@ export const moonPhaseImage = (observer, cancel) =>
       orientation: observer.latitude < 0 ? 'north-up' : 'south-up',
     },
   }, cancel);
-
-export const starChartImage = (observer, constellation, cancel) =>
-  studio('star-chart', {
-    style: 'navy',
-    observer,
-    view: { type: 'constellation', parameters: { constellation } },
-  }, cancel);

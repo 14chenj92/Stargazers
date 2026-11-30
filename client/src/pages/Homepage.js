@@ -26,7 +26,7 @@ const Homepage = () => {
           <p className="accent">Look up tonight</p>
           <h1>Explore the sky above you</h1>
           <p className="lede">Map constellations, follow the moon and share the stars you find.</p>
-          <Link className="sg-btn" to="/starcharts">Map my sky</Link>
+          <Link className="sg-btn" to="/starcharts">Explore the stars</Link>
         </div>
         <MoonTonight />
       </section>
@@ -44,7 +44,7 @@ const Homepage = () => {
           link="/starcharts"
           title="Star Charts"
           live="88 constellations"
-          description="Draw a chart for your city and date."
+          description="Explore every constellation, star by star."
           art={<Orion />}
         />
         <HomeCard
