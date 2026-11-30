@@ -3,33 +3,22 @@ import { Modal } from 'react-bootstrap';
 import HoroscopeCard from '../components/HoroscopeCard';
 import MoonIcon from '../components/MoonIcon';
 import { dailyReading, tonightsSky } from '../utils/horoscopes';
-import Aquarius from "../images/horoscope/aquarius.png";
-import Aries from "../images/horoscope/aries.png";
-import Cancer from "../images/horoscope/cancer.png";
-import Capricorn from "../images/horoscope/capricorn.png";
-import Gemini from "../images/horoscope/gemini.png";
-import Leo from "../images/horoscope/leo.png";
-import Libra from "../images/horoscope/libra.png";
-import Pisces from "../images/horoscope/pisces.png";
-import Sagittarius from "../images/horoscope/sagittarius.png";
-import Scorpio from "../images/horoscope/scorpio.png";
-import Taurus from "../images/horoscope/taurus.png";
-import Virgo from "../images/horoscope/virgo.png";
+import zodiacIcons from '../utils/zodiacIcons';
 import '../styles/Horoscopes.css';
 
 const SIGNS = [
-  ['Capricorn', 'Dec 23 – Jan 20', Capricorn],
-  ['Aquarius', 'Jan 21 – Feb 19', Aquarius],
-  ['Pisces', 'Feb 20 – Mar 20', Pisces],
-  ['Aries', 'Mar 21 – Apr 20', Aries],
-  ['Taurus', 'Apr 21 – May 21', Taurus],
-  ['Gemini', 'May 22 – Jun 21', Gemini],
-  ['Cancer', 'Jun 22 – Jul 22', Cancer],
-  ['Leo', 'Jul 23 – Aug 21', Leo],
-  ['Virgo', 'Aug 22 – Sep 23', Virgo],
-  ['Libra', 'Sep 24 – Oct 23', Libra],
-  ['Scorpio', 'Oct 24 – Nov 22', Scorpio],
-  ['Sagittarius', 'Nov 23 – Dec 22', Sagittarius],
+  ['Capricorn', 'Dec 23 – Jan 20'],
+  ['Aquarius', 'Jan 21 – Feb 19'],
+  ['Pisces', 'Feb 20 – Mar 20'],
+  ['Aries', 'Mar 21 – Apr 20'],
+  ['Taurus', 'Apr 21 – May 21'],
+  ['Gemini', 'May 22 – Jun 21'],
+  ['Cancer', 'Jun 22 – Jul 22'],
+  ['Leo', 'Jul 23 – Aug 21'],
+  ['Virgo', 'Aug 22 – Sep 23'],
+  ['Libra', 'Sep 24 – Oct 23'],
+  ['Scorpio', 'Oct 24 – Nov 22'],
+  ['Sagittarius', 'Nov 23 – Dec 22'],
 ];
 
 const Horoscopes = () => {
@@ -51,8 +40,8 @@ const Horoscopes = () => {
       <h1>Daily Horoscopes</h1>
       <p className="lede">The moon is in {sky.moonSign} tonight. Choose your sign to see what it brings.</p>
       <div className="zodiac-grid">
-        {SIGNS.map(([name, dates, icon]) => (
-          <HoroscopeCard key={name} title={name} description={dates} icon={icon} onClick={() => open(name)} />
+        {SIGNS.map(([name, dates]) => (
+          <HoroscopeCard key={name} title={name} description={dates} icon={zodiacIcons[name]} onClick={() => open(name)} />
         ))}
       </div>
       <Modal show={show} onHide={() => setShow(false)} centered scrollable aria-labelledby="reading-title">

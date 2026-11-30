@@ -52,7 +52,15 @@ export const nextPhase = (target, from) => {
   const offset = (time) => (phaseAt(time) - target + 1) % 1;
   let time = from;
   while (offset(time + HOUR) >= offset(time)) time += HOUR;
-  return time + HOUR;
+  // Narrow down within the hour so the result lands on the right calendar day.
+  let low = time;
+  let high = time + HOUR;
+  while (high - low > 1000) {
+    const middle = (low + high) / 2;
+    if (offset(middle) < 0.5) high = middle;
+    else low = middle;
+  }
+  return high;
 };
 
 const pacificClock = new Intl.DateTimeFormat('en-US', {
@@ -72,6 +80,15 @@ export const bayAreaTonight = (now = Date.now()) => {
   const wall = new Date(pacificAsUtc(now)).setUTCHours(21);
   const guess = wall + 8 * HOUR;
   return guess + (wall - pacificAsUtc(guess));
+};
+
+// Bay Area calendar days until the next full moon; 0 means it is today.
+export const daysToFullMoon = (now = Date.now()) => {
+  const tonight = bayAreaTonight(now);
+  // Three hours after the previous 9 PM, so clock changes (at 2 AM) don't matter.
+  const midnight = bayAreaTonight(tonight - DAY) + 3 * HOUR;
+  const full = nextPhase(0.5, midnight);
+  return Math.floor(bayAreaTonight(full) / DAY) - Math.floor(tonight / DAY);
 };
 
 export const DAY_MS = DAY;

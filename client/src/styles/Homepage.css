@@ -3,11 +3,25 @@
 .moon-tonight svg { width: min(220px, 55vw); border-radius: 50%; box-shadow: 0 0 60px rgba(253, 217, 159, 0.18); }
 .moon-tonight figcaption { display: flex; flex-direction: column; margin-top: 1rem; }
 .home-grid { display: grid; gap: 1rem; grid-template-columns: minmax(0, 1fr); }
-.home-card { padding: 1.5rem; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; color: var(--text); text-decoration: none; transition: border-color 0.2s, transform 0.2s; }
-.home-card:hover { color: var(--text); border-color: var(--main-color); transform: translateY(-3px); }
-.home-card img { width: 64px; height: 64px; object-fit: contain; margin-bottom: 1rem; }
-.home-card img[src*="png"] { filter: grayscale(1) brightness(2.2); transform: scale(1.2); }
-.home-card p { color: var(--muted); margin: 0; }
-@media (min-width: 576px) { .home-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (min-width: 768px) { .hero { grid-template-columns: 1.5fr 1fr; padding-block: 3rem 4rem; } }
-@media (min-width: 992px) { .home-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+.home-card { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 1.5rem; background: linear-gradient(120deg, rgba(28, 25, 56, 0.9), rgba(16, 16, 24, 0.9) 55%, rgba(44, 27, 42, 0.9)); border: 1px solid var(--line); border-radius: 12px; color: var(--text); text-decoration: none; transition: border-color 0.2s, box-shadow 0.2s, transform 0.2s; }
+.home-card:hover { color: var(--text); border-color: var(--main-color); box-shadow: 0 0 30px rgba(253, 217, 159, 0.14); transform: translateY(-3px); }
+.home-card p { margin-bottom: 0.5rem; color: var(--muted); }
+.home-card .home-card-live { color: var(--secondary-color); font-weight: 600; }
+.home-card-cue { color: var(--main-color); font-weight: 600; }
+.home-card-cue span { display: inline-block; transition: transform 0.2s; }
+.home-card:hover .home-card-cue span { transform: translateX(4px); }
+.home-card-text { min-width: 0; }
+.home-card-art { display: flex; flex: none; align-items: center; gap: 0.5rem; }
+.home-card-art img { width: 84px; height: 84px; object-fit: contain; }
+.home-card-art img[src*="png"] { filter: brightness(1.6); }
+.home-card-art svg { height: 100px; }
+.home-card-art .moon-icon { width: 26px; height: auto; }
+@media (min-width: 768px) {
+  .home-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .home-card.large { min-height: 220px; padding: 2rem; }
+}
+@media (min-width: 992px) {
+  .home-card.large .home-card-art svg { height: 150px; }
+  .home-card.large .home-card-art .moon-icon { width: 52px; height: auto; }
+}
