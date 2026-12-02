@@ -1,181 +1,27 @@
-* {
-  color: white;
-  box-sizing: border-box;
+.hero { display: grid; gap: 2rem; align-items: center; padding-block: 1rem 3rem; }
+.moon-tonight { margin: 0; text-align: center; }
+.moon-tonight svg { width: min(220px, 55vw); border-radius: 50%; box-shadow: 0 0 60px rgba(253, 217, 159, 0.18); }
+.moon-tonight figcaption { display: flex; flex-direction: column; margin-top: 1rem; }
+.home-grid { display: grid; gap: 1rem; grid-template-columns: minmax(0, 1fr); }
+@media (min-width: 768px) { .hero { grid-template-columns: 1.5fr 1fr; padding-block: 3rem 4rem; } }
+.home-card { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 1.5rem; background: linear-gradient(120deg, rgba(28, 25, 56, 0.9), rgba(16, 16, 24, 0.9) 55%, rgba(44, 27, 42, 0.9)); border: 1px solid var(--line); border-radius: 12px; color: var(--text); text-decoration: none; transition: border-color 0.2s, box-shadow 0.2s, transform 0.2s; }
+.home-card:hover { color: var(--text); border-color: var(--main-color); box-shadow: 0 0 30px rgba(253, 217, 159, 0.14); transform: translateY(-3px); }
+.home-card p { margin-bottom: 0.5rem; color: var(--muted); }
+.home-card .home-card-live { color: var(--secondary-color); font-weight: 600; }
+.home-card-cue { color: var(--main-color); font-weight: 600; }
+.home-card-cue span { display: inline-block; transition: transform 0.2s; }
+.home-card:hover .home-card-cue span { transform: translateX(4px); }
+.home-card-text { min-width: 0; }
+.home-card-art { display: flex; flex: none; align-items: center; gap: 0.5rem; }
+.home-card-art img { width: 84px; height: 84px; object-fit: contain; }
+.home-card-art img[src*="png"] { filter: brightness(1.6); }
+.home-card-art svg { height: 100px; }
+.home-card-art .moon-icon { width: 26px; height: auto; }
+@media (min-width: 768px) {
+  .home-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .home-card.large { min-height: 220px; padding: 2rem; }
 }
-
-.welcome-container {
-  display: block;
-  text-align: center;
-  font-family: Nunito, sans-serif;
+@media (min-width: 992px) {
+  .home-card.large .home-card-art svg { height: 150px; }
+  .home-card.large .home-card-art .moon-icon { width: 52px; height: auto; }
 }
-
-.welcome-container h2 {
-  margin-top: 5%;
-  margin-bottom: 5%;
-  font-size: 66px;
-}
-
-.welcome-container h3 {
-  margin-bottom: 5%;
-  font-size: 30px;
-}
-
-.homebox {
-  display: flex;
-  justify-content: center;
-  margin-bottom: 5%;
-  flex-wrap: wrap;
-}
-
-.hometext {
-  width: 30%;
-  padding-top: 1%;
-  border-radius: 8px;
-  border: solid 1px var(--main-color);
-}
-
-.homeCard {
-  background-color: rgba(31, 30, 30, 0.5);
-  height: 370px;
-  border-radius: 8px;
-  border: solid 3px var(--main-color);
-  text-align: center;
-  width: 22%;
-  margin: 10px;
-  transition: transform 0.3s ease-in-out;
-}
-
-.homeCard:hover {
-  transform: scale(1.05);
-}
-
-.homeCard:hover,
-.hometext:hover {
-  border-color: var(--border-color);
-}
-
-.homepage-icon {
-  height: 70px;
-  width: 70px;
-  margin-top: 5%;
-}
-
-.homeCard h2 {
-  font-family: Nunito, sans-serif;
-  font-size: 32px;
-  color: white;
-}
-
-.btn {
-  justify-content: center;
-  color: black;
-  border-color: var(--main-color);
-  border-radius: 8px;
-  font-family: Nunito, sans-serif;
-  color: var(--main-color);
-  border: 2px solid var(--main-color);
-  font-size: 17px;
-  font-weight: bold;
-  background: transparent;
-  position: relative;
-  transition: all 1s;
-  overflow: hidden;
-}
-
-.btn:hover {
-  color: black;
-  background-color: var(--main-color);
-  border-color: var(--border-color);
-}
-
-.btn::before {
-  content: "";
-  position: absolute;
-  height: 100%;
-  width: 0%;
-  top: 0;
-  left: -40px;
-  transform: skewX(45deg);
-  background-color: var(--main-color);
-  z-index: -1;
-  transition: all 1s;
-}
-
-.btn:hover::before {
-  width: 160%;
-}
-
-.homepageCards {
-  display: flex;
-  justify-content: space-between;
-  margin-bottom: 15%;
-  flex-wrap: wrap;
-}
-
-@media (max-width: 768px) {
-  .welcome-container h2 {
-    font-size: 36px;
-  }
-  
-  .welcome-container h3 {
-    font-size: 20px;
-  }
-
-  .homebox {
-    flex-direction: column;
-    align-items: center;
-  }
-
-  .hometext {
-    width: 60%;
-  }
-
-  .homepageCards {
-    background-color: rgba(31, 30, 30, 0.5);
-    flex-direction: column;
-    align-items: center;
-  }
-
-  .homeCard {
-    width: 40%;
-    height: auto;
-    margin-bottom: 20px;
-  }
-
-  .homeCard h2 {
-    font-size: 24px;
-  }
-
-  .homeCard p {
-    font-size: 14px;
-  }
-
-  .homepage-icon {
-    height: 50px;
-    width: 50px;
-  }
-
-  .btn {
-    font-size: 15px;
-    padding: 10px;
-  }
-}
-
-@media (max-width: 426px) {
-  .hometext {
-    width: 90%;
-  }
-    .homeCard {
-    width: 70%;
-  }
-}
-
-@media (max-width: 321px) {
-  .hometext {
-    width: 90%;
-  }
-    .homeCard {
-    width: 90%;
-  }
-}
-

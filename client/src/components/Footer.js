@@ -1,57 +1,27 @@
-import React from "react";
-import Github from "../images/github.svg";
-import LinkedIn from "../images/linkedin.svg";
-import Stack from "../images/stack.svg";
-import "../styles/Footer.css";
-import { Container, Button } from "react-bootstrap";
+import React from 'react';
+import LinkedIn from '../images/linkedin.svg';
+import starIcon from '../images/staricon.svg';
+import '../styles/Footer.css';
 
-function Footer() {
-  return (
-    <Container className="footer-container">
-      <div className="donate-field">
-        <h2>Donate to Us!</h2>
-        <div className="button-area">
-          <Button className="homeBtn">Donate</Button>
-        </div>
+const Footer = () => (
+  <footer className="site-footer">
+    <div className="container site-footer-inner">
+      <div>
+        <p className="footer-brand"><img src={starIcon} alt="" /> Stargazers</p>
+        <a href="https://www.linkedin.com/in/jonathan-c-543553276/" target="_blank" rel="noopener noreferrer">
+          <img className="footer-linkedin" src={LinkedIn} alt="" /> Connect on LinkedIn
+        </a>
       </div>
-
-      <div className="contact-field">
-        <h2>Contact Us</h2>
-        <span>Phone: 415-123-4567</span>
-        <span>Email: Stargazers@gmail.com</span>
-        <span>Location: TBD</span>
-      </div>
-
-      <div className="media-links">
-        <h2>Media Links</h2>
-        <ul className="footer-icons">
-          <a
-            className="footericon"
-            target="blank"
-            href="https://github.com/14chenj92/Stargazers"
-          >
-            <img src={Github} className="icons" alt="github" />
-          </a>
-
-          <a
-            className="footericon"
-            target="blank"
-            href="https://www.linkedin.com/"
-          >
-            <img src={LinkedIn} className="icons" alt="linkedin" />
-          </a>
-
-          <a
-            className="footericon"
-            target="blank"
-            href="https://stackoverflow.com"
-          >
-            <img src={Stack} className="icons" alt="stack" />
-          </a>
-        </ul>
-      </div>
-    </Container>
-  );
-}
+      <p className="hint">
+        Moon images by <a href="https://astronomyapi.com" target="_blank" rel="noopener noreferrer">AstronomyAPI</a>.
+        {' '}Star data from <a href="/star-data-license.txt">d3-celestial</a>.
+        <br />
+        <a href="https://locationiq.com" target="_blank" rel="noopener noreferrer">Search by LocationIQ.com</a>.
+        <br />
+        Data © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap contributors</a>.
+      </p>
+    </div>
+  </footer>
+);
 
 export default Footer;

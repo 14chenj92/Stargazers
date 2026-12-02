@@ -1,56 +1,69 @@
-import React from "react";
-import HomeCard from "../components/Card";
-import "../styles/Homepage.css";
-import Footer from '../components/Footer';
-import starTalkIcon from "../images/startalk-icon.svg"
-import moonPhaseIcon from "../images/moonphase-icon.svg"
-import starChartIcon from "../images/starchart-icon.svg"
-import horoscopeIcon from "../images/zodiac-icon.svg"
+import React from 'react';
+import { Link } from 'react-router-dom';
+import HomeCard from '../components/Card';
+import MoonIcon from '../components/MoonIcon';
+import MoonTonight from '../components/MoonTonight';
+import Orion from '../components/Orion';
+import { tonightsSky } from '../utils/horoscopes';
+import { daysToFullMoon } from '../utils/moon';
+import zodiacIcons from '../utils/zodiacIcons';
+import starTalkIcon from '../images/startalk-icon.svg';
+import '../styles/Homepage.css';
 
+const fullMoonText = (days) => {
+  if (days === 0) return 'Full moon tonight';
+  if (days === 1) return 'Full moon tomorrow';
+  return `Full moon in ${days} days`;
+};
 
 const Homepage = () => {
+  const { moonSign } = tonightsSky();
+
   return (
-    <div className="homepage">
-        <div className="welcome-container">
-        <h2> Welcome! </h2>
-        <h3> Explore with Us! </h3>
-        <div className="homebox">
-        <div className="hometext">
-        <p> - Discuss your favorite stars with us - </p>
-        <p> - View your daily horoscope - </p>
-        <p> - View moonphases by location - </p>
-        <p> - View starcharts by constellation - </p>
+    <main>
+      <section className="hero">
+        <div>
+          <p className="accent">Look up tonight</p>
+          <h1>Explore the sky above you</h1>
+          <p className="lede">Map constellations, follow the moon and log the stars you find.</p>
+          <Link className="sg-btn" to="/starcharts">Explore the stars</Link>
         </div>
-        </div>
-        </div>
-        <div className="homepageCards"> 
+        <MoonTonight />
+      </section>
+      <section className="home-grid" aria-label="Features">
         <HomeCard
-          title="Star Talk"
-          description="Talk and comment about stars with others!"
-          link="/stars"
-          icon={starTalkIcon}
-        />
-        <HomeCard
-          title="Horoscopes"
-          description="Enter your zodiac sign and see your horoscope!"
-          link="/horoscopes"
-          icon={horoscopeIcon}
-        />
-        <HomeCard
-          title="Moon Phases"
-          description="Enter your location to see moonphases!"
+          large
           link="/moonphases"
-          icon={moonPhaseIcon}
+          title="Moon Phases"
+          live={fullMoonText(daysToFullMoon())}
+          description="See the moon on any night, past or future."
+          art={[0.12, 0.25, 0.5].map((phase) => <MoonIcon key={phase} phase={phase} />)}
         />
         <HomeCard
-          title="Star Charts"
-          description="Enter your location to see constellations!"
+          large
           link="/starcharts"
-          icon={starChartIcon}
+          title="Star Charts"
+          live="88 constellations"
+          description="Explore every constellation, star by star."
+          art={<Orion />}
         />
-        </div>
-      <Footer />
-    </div>
+        <HomeCard
+          link="/horoscopes"
+          title="Horoscopes"
+          live={`Moon in ${moonSign}`}
+          description="A daily reading from the real moon."
+          art={<img src={zodiacIcons[moonSign]} alt="" />}
+        />
+        <HomeCard
+          link="/log"
+          title="Sky Log"
+          live="How many can you find?"
+          description="Keep a private journal of what you see."
+          art={<img src={starTalkIcon} alt="" />}
+        />
+      </section>
+    </main>
   );
 };
+
 export default Homepage;

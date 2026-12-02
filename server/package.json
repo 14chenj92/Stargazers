@@ -6,7 +6,9 @@
   "scripts": {
     "start": "node server.js",
     "watch": "nodemon",
-    "seed": "node seeders/seed.js"
+    "seed": "node seeders/seed.js",
+    "dev:local": "node dev/local.js",
+    "test": "node --test"
   },
   "keywords": [],
   "author": "",
@@ -21,7 +23,7 @@
     "node-geocoder": "^4.2.0"
   },
   "devDependencies": {
-    "nodemon": "^2.0.3",
-    "@babel/plugin-proposal-private-property-in-object": "^7.21.11"
+    "mongodb-memory-server": "^10.4.3",
+    "nodemon": "^2.0.3"
   }
 }

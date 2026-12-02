@@ -1,31 +1,21 @@
-const db = require('../config/connection');
-const { User, Thought } = require('../models');
-const userSeeds = require('./userSeeds.json');
-const thoughtSeeds = require('./thoughtSeeds.json');
+// Adds (or resets) the demo account. It never deletes anyone else's data.
+// The database must be named explicitly, so this can't run against one by accident.
+if (!process.env.MONGO_URI_ATLAS) {
+  console.error('Set MONGO_URI_ATLAS to the database you want to seed.');
+  process.exit(1);
+}
 
-db.once('open', async () => {
-  try {
-    await Thought.deleteMany({});
-    await User.deleteMany({});
+const mongoose = require('mongoose');
+const { seedDemo } = require('./demo');
 
-    await User.create(userSeeds);
-
-    for (let i = 0; i < thoughtSeeds.length; i++) {
-      const { _id, thoughtAuthor } = await Thought.create(thoughtSeeds[i]);
-      const user = await User.findOneAndUpdate(
-        { username: thoughtAuthor },
-        {
-          $addToSet: {
-            thoughts: _id,
-          },
-        }
-      );
-    }
-  } catch (err) {
-    console.error(err);
+mongoose
+  .connect(process.env.MONGO_URI_ATLAS)
+  .then(seedDemo)
+  .then(({ username }) => {
+    console.log(`Seeded ${username}.`);
+    return mongoose.disconnect();
+  })
+  .catch((err) => {
+    console.error(err.message);
     process.exit(1);
-  }
-
-  console.log('all done!');
-  process.exit(0);
-});
+  });

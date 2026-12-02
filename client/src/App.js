@@ -1,5 +1,5 @@
-import React from "react";
-import { BrowserRouter as Router, Routes, Route } from "react-router-dom";
+import React, { Suspense, lazy, useEffect } from "react";
+import { BrowserRouter as Router, Routes, Route, Navigate, useLocation } from "react-router-dom";
 import {
   ApolloClient,
   InMemoryCache,
@@ -8,17 +8,22 @@ import {
 } from "@apollo/client";
 import { setContext } from "@apollo/client/link/context";
 
-import Star from "./pages/SeeStar";
 import Signup from "./pages/Signup";
 import Login from "./pages/Login";
-import SingleStar from "./pages/SingleStar";
-import Profile from "./pages/Profile";
 import MoonPhases from "./pages/MoonPhases";
-import StarCharts from "./pages/StarCharts";
 import Homepage from "./pages/Homepage";
+import NotFound from "./pages/NotFound";
+import Demo from "./pages/Demo";
 
 import Navbar from "./components/Navbar";
+import Footer from "./components/Footer";
 import Horoscopes from "./pages/Horoscopes";
+
+import { Loading } from "./components/Status";
+
+// Loaded on demand, because they bring the star catalog with them.
+const StarCharts = lazy(() => import("./pages/StarCharts"));
+const SkyLog = lazy(() => import("./pages/SkyLog"));
 
 // Construct our main GraphQL API endpoint
 const httpLink = createHttpLink({
@@ -44,25 +49,49 @@ const client = new ApolloClient({
   cache: new InMemoryCache(),
 });
 
+const TITLES = {
+  "/horoscopes": "Horoscopes",
+  "/moonphases": "Moon Phases",
+  "/starcharts": "Star Charts",
+  "/login": "Log in",
+  "/signup": "Sign up",
+  "/demo": "Demo",
+  "/log": "Sky Log",
+};
+
+function RouteEffects() {
+  const { pathname } = useLocation();
+  useEffect(() => {
+    window.scrollTo(0, 0);
+    const title = TITLES[pathname];
+    document.title = title ? `${title} | Stargazers` : "Stargazers";
+  }, [pathname]);
+  return null;
+}
+
 function App() {
   return (
     <ApolloProvider client={client}>
       <Router>
+        <RouteEffects />
         <Navbar />
         <div className="container">
+          <Suspense fallback={<Loading />}>
           <Routes>
             <Route path="/" element={<Homepage />} />
             <Route path="/login" element={<Login />} />
             <Route path="/signup" element={<Signup />} />
-            <Route path="/me" element={<Profile />} />
-            <Route path="/profiles/:username" element={<Profile />} />
-            <Route path="/thoughts/:thoughtId" element={<SingleStar />} />
-            <Route path="/stars" element={<Star />} />
+            <Route path="/log" element={<SkyLog />} />
+            <Route path="/stars" element={<Navigate to="/log" replace />} />
             <Route path="/horoscopes" element={<Horoscopes />} />
             <Route path="/moonphases" element={<MoonPhases />} />
             <Route path="/starcharts" element={<StarCharts />} />
+            <Route path="/demo" element={<Demo />} />
+            <Route path="*" element={<NotFound />} />
           </Routes>
+          </Suspense>
         </div>
+        <Footer />
       </Router>
     </ApolloProvider>
   );

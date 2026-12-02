@@ -1,64 +1,61 @@
 import { gql } from '@apollo/client';
 
-export const QUERY_USER = gql`
-  query user($username: String!) {
-    user(username: $username) {
-      _id
-      username
-      email
-      thoughts {
-        _id
-        title
-        thoughtText
-        createdAt
+export const ENTRY_FIELDS = gql`
+  fragment EntryFields on Entry {
+    _id
+    constellation
+    observedAt
+    place
+    latitude
+    longitude
+    conditions
+    equipment
+    notes
+    sky {
+      altitude
+      direction
+      visibility
+      moonPhase
+      moonFraction
+      moonIllumination
+    }
+  }
+`;
+
+export const MY_ENTRIES = gql`
+  query myEntries($limit: Int, $offset: Int) {
+    myEntries(limit: $limit, offset: $offset) {
+      ...EntryFields
+    }
+  }
+  ${ENTRY_FIELDS}
+`;
+
+export const LOG_STATS = gql`
+  query logStats {
+    logStats {
+      total
+      found
+      mostSeen {
+        constellation
+        count
+      }
+      byMonth {
+        month
+        count
       }
     }
   }
 `;
 
-export const QUERY_THOUGHTS = gql`
-  query getThoughts {
-    thoughts {
-      _id
-      title
-      thoughtText
-      thoughtAuthor
-      createdAt
-    }
-  }
-`;
-
-export const QUERY_SINGLE_THOUGHT = gql`
-  query getSingleThought($thoughtId: ID!) {
-    thought(thoughtId: $thoughtId) {
-      _id
-      title
-      thoughtText
-      thoughtAuthor
-      createdAt
-      comments {
-        _id
-        commentText
-        commentAuthor
-        createdAt
-      }
-    }
-  }
-`;
-
-export const QUERY_ME = gql`
-  query me {
-    me {
-      _id
-      username
-      email
-      thoughts {
-        _id
-        title
-        thoughtText
-        thoughtAuthor
-        createdAt
-      }
+export const SKY_CHECK = gql`
+  query skyCheck($constellation: String!, $observedAt: String!, $latitude: Float!, $longitude: Float!) {
+    skyCheck(constellation: $constellation, observedAt: $observedAt, latitude: $latitude, longitude: $longitude) {
+      altitude
+      direction
+      visibility
+      moonPhase
+      moonIllumination
     }
   }
 `;

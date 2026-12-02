@@ -1,0 +1,35 @@
+.generator { display: grid; gap: 1.5rem; grid-template-columns: minmax(0, 1fr); align-items: start; }
+.generator fieldset { min-width: 0; }
+.generator-result { min-height: 320px; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
+.generator-image { max-width: 100%; max-height: 650px; border-radius: 8px; }
+.generator-empty img { width: 110px; height: 110px; opacity: 0.7; margin-bottom: 1rem; }
+.advanced-toggle { display: block; min-height: 44px; margin-bottom: 0.5rem; padding: 0; border: 0; background: none; color: var(--secondary-color); }
+@media (min-width: 768px) {
+  .generator { grid-template-columns: minmax(280px, 340px) minmax(0, 1fr); }
+  .generator-result { min-height: 480px; }
+}
+.chart-result { margin: 0; width: 100%; }
+.chart-result figcaption { display: flex; flex-wrap: wrap; gap: 0.75rem; align-items: center; justify-content: space-between; margin-top: 1rem; text-align: left; }
+.chart-result .generator-image { width: 100%; height: auto; max-height: none; }
+.generator-result { scroll-margin-top: 90px; }
+.moon-result { width: 100%; text-align: left; }
+.moon-result h3 { font-size: 1.2rem; }
+.moon-result-top { display: grid; gap: 1.5rem; align-items: center; justify-items: center; margin-bottom: 2rem; }
+.moon-result-top > div { width: 100%; }
+.moon-photo { width: min(280px, 100%); height: auto; border-radius: 12px; box-shadow: 0 0 40px rgba(209, 214, 253, 0.12); }
+.facts { margin: 1.25rem 0 0; }
+.facts div { display: flex; justify-content: space-between; gap: 1rem; padding-block: 0.6rem; border-top: 1px solid var(--line); }
+.facts dt { color: var(--muted); font-weight: 400; }
+.facts dd { margin: 0; text-align: right; }
+.moon-week { display: grid; grid-template-columns: repeat(auto-fit, minmax(64px, 1fr)); gap: 0.5rem; padding: 0; list-style: none; }
+.moon-week li { display: flex; flex-direction: column; align-items: center; gap: 0.4rem; padding: 0.6rem 0.25rem; background: var(--field); border-radius: 8px; }
+.moon-week .moon-icon { width: 36px; }
+@media (min-width: 992px) { .moon-result-top { grid-template-columns: 280px minmax(0, 1fr); } }
+.examples { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem; margin-bottom: 1rem; }
+.chip { min-height: 44px; padding: 0 0.8rem; border: 1px solid var(--line); border-radius: 99px; background: var(--field); color: var(--secondary-color); }
+.chip:hover { color: var(--main-color); border-color: var(--main-color); }
+.scrubber { width: 100%; max-width: 440px; }
+.scrubber .moon-icon { width: min(240px, 65%); margin-bottom: 1rem; border-radius: 50%; box-shadow: 0 0 60px rgba(253, 217, 159, 0.16); }
+.scrubber-name { margin: 0; font-size: 1.5rem; }
+.scrubber input[type="range"] { width: 100%; height: 44px; accent-color: var(--main-color); cursor: grab; }
+.scrubber-ends { display: flex; justify-content: space-between; margin-bottom: 1rem; }

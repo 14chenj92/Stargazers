@@ -1,125 +1,66 @@
-# star-grazers
+# Stargazers
 
-  [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
+Explore the night sky: star charts for all 88 constellations, the moon on any date, and a private log of what you've seen.
 
-## Description
-Star Gazers is a group project that utilizes the full MERN stack to deliver an app that lets users explore the night sky via stars, constellations, moon phase calendars and other celestial events. A profile and discussions posts let users connect and share the wonder of the universe in a community.
+<!-- Add the live link here once it's deployed. The /demo page opens a filled-in log with no sign-up. -->
 
-Deployed Application: https://stargazers-fa0c4ac02f6b.herokuapp.com/
+![Star Charts showing Orion](docs/star-charts.png)
 
-Built with:
-* [![React][React.js]][React-url]
+## What it does
 
-## Table of Contents
-  * [Installation](#installation)
-  * [Usage](#usage)
-  * [Tests](#tests)
-  * [Contributing](#contributing)
-  * [License](#license)
-  * [Contact Us](#contact)
-  
-## Installation
-  
-  In the terminal, run: ```npm init```, ```npm i```, ```npm run develop```.
-  
-## Usage
-  Dependencies required:
-  * "@testing-library/jest-dom": "^5.16.5",
-  * "@testing-library/react": "^13.4.0",
-  * "@testing-library/user-event": "^13.5.0"
-  * "axios": "^1.4.0",
-  * "node-geocoder": "^4.2.0",
-  * "react": "^18.2.0",
-  * "react-dom": "^18.2.0",
-  * "react-scripts": "5.0.1",
-  * "web-vitals": "^2.1.4"
-   devDependencies required:
-  * "concurrently": "^5.1.0"
+- **Star Charts** draws every constellation in the browser from a catalog of about 5,000 real stars.
+- **Moon Phases** lets you drag through a lunar cycle, or see the moon for a city with rise and set times.
+- **Sky Log** is a private journal. For each sighting, the server works out the moon, how high the constellation was, and whether it could really be seen.
+- **Horoscopes** are generated from the moon's actual position, just for fun.
 
-  Client Dependencies:
-  * "@apollo/client": "^3.5.8",
-  * "@testing-library/jest-dom": "^5.11.4",
-  * "@testing-library/react": "^11.1.0",
-  * "@testing-library/user-event": "^12.1.10",
-  * "graphql": "^15.4.0",
-  * "jwt-decode": "^3.1.2",
-  * "react": "^17.0.1",
-  * "react-dom": "^17.0.1",
-  * "react-router-dom": "^6.2.1",
-  * "react-scripts": "5.0.1",
-  * "web-vitals": "^0.2.4",
-  * "bootstrap": "^5.2.3",
-  * "react-bootstrap": "^2.7.0"
+| Moon Phases | Sky Log |
+|---|---|
+| ![Moon Phases](docs/moon-phases.png) | ![Sky Log](docs/sky-log.png) |
 
-  Server Dependencies:
-  * "apollo-server-express": "^3.6.2",
-  * "bcrypt": "^5.0.0",
-  * "express": "^4.17.2",
-  * "graphql": "^16.3.0",
-  * "jsonwebtoken": "^8.5.1",
-  * "mongoose": "^7.0.2",
-  * "node-geocoder": "^4.2.0"
-   devDependencies:
-  * "nodemon": "^2.0.3"
+## Built with
 
-  Scripts used (./):
-  * "start": "node server/server.js",
-  * "develop": "concurrently \"cd server && npm run watch\" \"cd client && npm start\"",
-  * "install": "cd server && npm i && cd ../client && npm i",
-  * "seed": "cd server && npm run seed",
-  * "build": "cd client && npm run build"
+React, Apollo Client and SVG in the browser. Node, Express, Apollo Server (GraphQL) and MongoDB on the server, with JWT logins.
 
-  Scripts used (./server):
-  * "start": "node server.js",
-  * "watch": "nodemon",
-  * "seed": "node seeders/seed.js"
+## How it works
 
+- **Charts:** star positions are flattened with a stereographic projection, then scaled to fit each constellation. See [starChart.js](client/src/utils/starChart.js).
+- **Moon:** phase and position come from the main terms in Jean Meeus's *Astronomical Algorithms*. See [moon.js](client/src/utils/moon.js).
+- **"Was it up?":** sky positions are turned into height and direction using the time, place and Earth's rotation. See [sky.js](server/utils/sky.js).
+- **Privacy:** every log query is limited to its owner on the server, and the demo account can't write. The tests cover both.
 
-  Screenshots of project in action:
-  Home Screen
-  ![home screen](assets/images/main_screen.png)
+### Why the charts aren't an API
 
-Moon Phase Viewer
-  ![moon phases](assets/images/moon-phase-oakland-screen.png)
-  
-## Tests
-  N/A
+Star Charts used to show images from an API. In testing, 9 of 18 requests for Orion came back as the whole sky instead of a close-up, each after 10 to 20 seconds. Drawing the charts in the browser made them instant and consistent.
 
-  
-## Contributing
+## Run it
 
-[![Contributor Covenant](https://img.shields.io/badge/Contributor%20Covenant-2.1-4baaaa.svg)](https://www.contributor-covenant.org/)
+You need Node 22 or newer.
 
-## License:
+```
+npm install
+npm run dev:local
+```
 
-MIT
+Then open http://localhost:3000. This uses a temporary local database with the demo account, so there is nothing to set up. The first run downloads MongoDB.
 
-Copyright 2023
+To use your own database, copy `server/.env.example` to `server/.env`, fill it in, and run `npm run develop`.
 
-        Permission is hereby granted, free of charge, to any person 
-        obtaining a copy of this software and associated documentation 
-        files (the “Software”), to deal in the Software without restriction, 
-        including without limitation the rights to use, copy, modify, 
-        merge, publish, distribute, sublicense, and/or sell copies of 
-        the Software, and to permit persons to whom the Software is 
-        furnished to do so.
-        
-        THE SOFTWARE IS PROVIDED “AS IS”, WITHOUT WARRANTY OF ANY KIND, 
-        EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES 
-        OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND 
-        NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT 
-        HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, 
-        WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING 
-        FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR 
-        OTHER DEALINGS IN THE SOFTWARE.
+```
+npm test
+```
 
-## Badges
-![](https://img.shields.io/badge/GitHub-May%2025%2C%202023-yellow?style=plastic&logo=github)
-![](https://img.shields.io/badge/Carlson's%20Coders-May%202023-critical?style=plastic)
+runs the server tests, also on a temporary database.
 
-## Contact Us
-* https://github.com/maxr-e, maxroyal.eisenberg@gmail.com
-* https://github.com/14chenj92, 09.chen@gmail.com
-* https://github.com/saf1ya-c0d3z
-* https://github.com/trichau0206, trichauphuoc@gmail.com
+## History
 
+Stargazers started in 2023 as a team project with [maxr-e](https://github.com/maxr-e), [saf1ya-c0d3z](https://github.com/saf1ya-c0d3z) and [trichau0206](https://github.com/trichau0206). In 2026 I came back to it to replace APIs that had stopped working, redesign it, and add the Sky Log and in-browser star charts. I used Claude Code for the 2026 work, directing and reviewing the changes.
+
+## Credits
+
+- Star data: [d3-celestial](https://github.com/ofrohn/d3-celestial) by Olaf Frohn (BSD 3-Clause, [license](client/src/data/LICENSE.txt)), from the XHIP catalog
+- Moon images: [AstronomyAPI](https://astronomyapi.com)
+- Place search: [LocationIQ](https://locationiq.com), with data © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright)
+- Some icons: [SVG Repo](https://www.svgrepo.com) and [Bootstrap Icons](https://icons.getbootstrap.com)
+- Original 2023 client © maxr-e and the Stargazers team (MIT, [license](client/LICENSE))
+
+MIT licensed. See [LICENSE](LICENSE).

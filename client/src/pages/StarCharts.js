@@ -1,240 +1,109 @@
-import React, { useState } from "react";
-import { Container } from 'react-bootstrap';
-import Button from 'react-bootstrap/Button';
-import Form from 'react-bootstrap/Form';
-import '../styles/StarCharts.css';
-import Loading from "../components/Loading.tsx";
+import React, { useRef, useState } from 'react';
+import { Link } from 'react-router-dom';
+import { useQuery } from '@apollo/client';
+import ConstellationChart from '../components/ConstellationChart';
+import ConstellationPicker, { FILTERS } from '../components/ConstellationPicker';
+import constellations from '../utils/constellations';
+import { constellationFacts, declination } from '../utils/starChart';
+import { LOG_STATS } from '../utils/queries';
+import Auth from '../utils/auth';
+import '../styles/StarChart.css';
 
-function StarCharts() {
-  const [starImage, setStarImage] = useState(null);
-  const [longitude, setLongitude] = useState('');
-  const [latitude, setLatitude] = useState('');
-  const [address, setAddress] = useState('');
-  const [date, setDate] = useState('');
-  const [starType, setStarType] = useState('');
-  const [constellation, setConstellation] = useState('');
-  const [loading, setLoading] = useState(false); 
+const ZODIAC = ['ari', 'tau', 'gem', 'cnc', 'leo', 'vir', 'lib', 'sco', 'sgr', 'cap', 'aqr', 'psc'];
 
-  const url = "https://api.astronomyapi.com/api/v2/studio/star-chart";
-  const options = {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-      "Authorization":
-        "Basic MTQ2YzU0ZjAtNTkyOS00ZjM1LWExOWUtNWNmZDljMTViOTM5OjhkNjQ4YWM1ZjVjNGRhMWRhZmE2MzEwYjNjYmE1OTMxNjg3Y2M2NmY5NzM0YWE1MDYxNzg1ZmUyNmM4YmZmOGM2ZjkzZTcxM2VkMTQwYmYwNjA1NzcxOGVmNmQwNmVkNWU3MDczZmJmZWRmYmZiZjA4ZDNhZjVkNjM2NGUzZTY5N2JlYmFkMGU1ZjA5OTI0YzY3ZjBlYmFiNWJjN2FlMmNlZmUyMTBhMmIyZTdiMDE3MTY2YmQ1NzRmZjFjMGZmZjhhZDI0NGJkY2NlNzlhNDdhM2IyZTM2NDFkMTg0ZDk5",
-    },
-    body: JSON.stringify({
-      style: "navy",
-      observer: {
-        date: date,
-        latitude: parseFloat(latitude),
-        longitude: parseFloat(longitude),
-      },
-      view: {
-        type: starType,
-        parameters: {
-          constellation: constellation, // 3 letter constellation id
-          position: {
-            equatorial: {
-              rightAscension: 14.83,
-              declination: -15.23,
-            },
-          },
-          zoom: 5, // optional
-        },
-      },
-    }),
+// Worked out once, when this page is first loaded.
+const ITEMS = constellations.map(([id, name]) => ({
+  id,
+  name,
+  ...constellationFacts(id),
+  dec: declination(id),
+  zodiac: ZODIAC.includes(id),
+}));
+
+const StarCharts = () => {
+  const [selected, setSelected] = useState('ori');
+  const [search, setSearch] = useState('');
+  const [filter, setFilter] = useState('All');
+  const chartRef = useRef(null);
+  const loggedIn = Auth.loggedIn();
+  // The charts work without the server, so a failure here just means no stars.
+  const { data } = useQuery(LOG_STATS, { skip: !loggedIn, fetchPolicy: 'cache-and-network' });
+  const found = data?.logStats.found || [];
+  const items = ITEMS.map((item) => ({ ...item, found: found.includes(item.id) }));
+  const filters = loggedIn ? FILTERS : FILTERS.filter(([label]) => label !== 'Found');
+  const current = items.find(({ id }) => id === selected);
+  const { name, brightest, month, visible } = current;
+
+  // The arrows and Surprise me stay within the chosen filter.
+  const pool = items.filter(FILTERS.find(([label]) => label === filter)[1]);
+  const matches = pool.filter((item) => item.name.toLowerCase().includes(search.trim().toLowerCase()));
+
+  const step = (by) => {
+    if (!pool.length) return;
+    const at = pool.indexOf(current);
+    const next = at < 0 ? 0 : (at + by + pool.length) % pool.length;
+    setSearch('');
+    setSelected(pool[next].id);
   };
 
-  const getStarCharts = async (event) => {
-    try {
-      setLoading(true); 
-      const response = await fetch(url, options);
-      const result = await response.json();
-      setStarImage(result.data);
-      setLoading(false); 
-      console.log(result);
-    } catch (error) {
-      console.error(error);
-      setLoading(false); 
+  // Below the desktop layout the chart is above the list, so bring it back into view.
+  const showChart = () => {
+    if (window.matchMedia('(max-width: 991.98px)').matches) {
+      const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      chartRef.current.scrollIntoView({ behavior: still ? 'auto' : 'smooth' });
     }
   };
 
-  const handleAddressSubmit = async (event) => {
-    event.preventDefault();
-    try {
-      const response = await fetch('/api/location', {
-        method: 'POST',
-        body: JSON.stringify({
-          address: address,
-        }),
-        headers: {
-          'Content-Type': 'application/json',
-        },
-      });
-
-      const data = await response.json();
-
-      if (data.length > 0) {
-        const dataWeWant = data[0];
-        setLongitude(dataWeWant.longitude);
-        setLatitude(dataWeWant.latitude);
-      }
-    } catch (error) {
-      console.error(error);
-    }
+  const select = (id) => {
+    setSelected(id);
+    showChart();
   };
 
-  const handleAddressChange = (event) => {
-    setAddress(event.target.value);
-    console.log(address);
-  };
-
-  const handleLatitudeChange = (event) => {
-    setLatitude(event.target.value);
-  };
-
-  const handleLongitudeChange = (event) => {
-    setLongitude(event.target.value);
-  };
-
-  const handleDateChange = (event) => {
-    setDate(event.target.value);
-  };
-
-  const handleStarChange = (event) => {
-    setStarType(event.target.value);
-  };
-
-  const handleConstellationChange = (event) => {
-    setConstellation(event.target.value);
-    console.log(constellation);
+  const surprise = () => {
+    const others = pool.filter((item) => item !== current);
+    if (!others.length) return;
+    setSearch('');
+    select(others[Math.floor(Math.random() * others.length)].id);
   };
 
   return (
-    <div className="starchart-section">
-      <h2 className="mt-5 mb-5">Generate Star Chart</h2>
-      <Container className="starbox">
-        <div className="starbox-left">
-          <p className="mb-4">Enter your Location.</p>
-          <Form onSubmit={handleAddressSubmit}>
-            <Form.Group className="mb-3 mt-3" controlId="formBasicEmail">
-              <Form.Label>
-                <p>City:</p>
-              </Form.Label>
-              <div className="city-box mb-4">
-                <Form.Control
-                  className="inputs"
-                  type="text"
-                  placeholder="Enter City"
-                  onChange={handleAddressChange}
-                />
-                <Button className="moonButton btn-secondary" type="submit">
-                  Convert
-                </Button>
-              </div>
-              <p className="mb-5">
-                We'll never share your location with anyone else.
-              </p>
-            </Form.Group>
-          </Form>
-          <form className="form">
-            <p className="mt-4 mb-4">Longitude:</p>
-            <input
-              className="inputs form-control"
-              value={longitude}
-              name="longitude"
-              onChange={handleLongitudeChange}
-              type="number"
-              placeholder="Longitude"
-            />
-            <br />
-            <p className="mt-4 mb-4">Latitude:</p>
-            <input
-              className="inputs form-control"
-              value={latitude}
-              name="latitude"
-              onChange={handleLatitudeChange}
-              type="number"
-              placeholder="Latitude"
-            />
-
-            <div className="dateSection">
-              <label className="dateBox" htmlFor="date">
-                <p>Date:&nbsp;&nbsp;</p>
-              </label>
-              <input
-                className="dateText mb-4"
-                type="date"
-                id="date"
-                name="date"
-                onChange={handleDateChange}
-                required
-              />
-              <div className="star-options mb-2">
-                <label htmlFor="dropdown">
-                  <p>Type:&nbsp;&nbsp;</p>
-                </label>
-                <select
-                  id="con-dropdown"
-                  className="dropdown"
-                  style={{ color: 'black' }}
-                  value={starType}
-                  onChange={handleStarChange}
-                >
-                  <option value="">-- Select --</option>
-                  <option value="area">Area</option>
-                  <option value="constellation">Constellation</option>
-                </select>
-              </div>
-              <div className="star-options mb-2">
-                <label htmlFor="dropdown">
-                  <p>Constellation:&nbsp;&nbsp;</p>
-                </label>
-                <select
-                  id="star-dropdown"
-                  className="dropdown"
-                  style={{ color: 'black' }}
-                  value={constellation}
-                  onChange={handleConstellationChange}
-                >
-                  <option value="">-- Select --</option>
-                  <option value="and">Andromeda</option>
-                  <option value="ant">Antlia</option>
-                  <option value="aps">Apus</option>
-                  <option value="aqr">Aquarius</option>
-                  <option value="aql">Aquila</option>
-                  <option value="ara">Ara</option>
-                  <option value="ari">Aries</option>
-                  <option value="aur">Auriga</option>
-                  <option value="cae">Caelum</option>
-                  <option value="ori">Orion</option>
-                </select>
-              </div>
-              <button
-                type="button"
-                className="btn btn-secondary postBtn"
-                onClick={getStarCharts}
-              >
-                Generate Image
-              </button>
-            </div>
-          </form>
+    <main>
+      <h1>Star Charts</h1>
+      <p className="lede">Explore all 88 constellations, drawn from real star positions.</p>
+      <div className="star-charts">
+        <div className="picker-column">
+          <ConstellationPicker
+            items={matches}
+            selected={selected}
+            onSelect={select}
+            search={search}
+            onSearch={setSearch}
+            filter={filter}
+            filters={filters}
+            onFilter={setFilter}
+            onSurprise={surprise}
+          />
         </div>
-        <div className="starbox-right">
-          <h2 className="mb-5">Star Chart</h2>
-          {loading ? <Loading /> : null}
-          {starImage && !loading && (
-            <img
-              src={starImage.imageUrl}
-              className="starimg"
-              alt="Star Chart"
-            />
-          )}
-        </div>
-      </Container>
-    </div>
+        <section ref={chartRef} className="panel chart-panel">
+          <div className="chart-heading">
+            <button type="button" className="sg-btn ghost" aria-label="Previous constellation" onClick={() => step(-1)}>←</button>
+            <h2 aria-live="polite">{name}</h2>
+            <button type="button" className="sg-btn ghost" aria-label="Next constellation" onClick={() => step(1)}>→</button>
+          </div>
+          <ConstellationChart id={selected} name={name} />
+          <dl className="chart-facts">
+            {brightest && <div><dt>Brightest named star</dt><dd>{brightest}</dd></div>}
+            <div><dt>Highest around 9 PM in</dt><dd>{month}</dd></div>
+            <div><dt>Stars to magnitude 6</dt><dd>{visible}</dd></div>
+          </dl>
+          <div className="chart-log">
+            {current.found && <span className="chart-found">★ In your log</span>}
+            <Link className="sg-btn ghost" to={`/log?new=${selected}`}>Log this</Link>
+          </div>
+        </section>
+      </div>
+    </main>
   );
-}
+};
 
 export default StarCharts;

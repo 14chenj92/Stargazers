@@ -11,9 +11,19 @@ class AuthService {
     return token && !this.isTokenExpired(token) ? true : false;
   }
 
+  isDemo() {
+    return this.loggedIn() && Boolean(this.getProfile().data.readOnly);
+  }
+
   isTokenExpired(token) {
     // Decode the token to get its expiration time that was set by the server
-    const decoded = decode(token);
+    let decoded;
+    try {
+      decoded = decode(token);
+    } catch {
+      localStorage.removeItem('id_token');
+      return true;
+    }
     // If the expiration time is less than the current time (in seconds), the token is expired and we return `true`
     if (decoded.exp < Date.now() / 1000) {
       localStorage.removeItem('id_token');
@@ -27,9 +37,15 @@ class AuthService {
     return localStorage.getItem('id_token');
   }
 
-  login(idToken) {
+  login(idToken, destination = '/') {
     localStorage.setItem('id_token', idToken);
-    window.location.assign('/');
+    window.location.assign(destination);
+  }
+
+  // Leaves the demo for a real account.
+  leaveDemo() {
+    localStorage.removeItem('id_token');
+    window.location.assign('/signup');
   }
 
   logout() {
@@ -38,4 +54,6 @@ class AuthService {
   }
 }
 
-export default new AuthService();
+const auth = new AuthService();
+
+export default auth;

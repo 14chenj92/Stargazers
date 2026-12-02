@@ -1,65 +1,8 @@
-
-.footer-container {
-    border-top: solid 3px #FDD99F;
-    padding-top: 5%;
-    display: flex;
-    justify-content: space-between;
-    margin-bottom: 7%;
-}
-
-.donate-field {
-    display: block;
-}
-
-.footer-container h2 {
-    font-family: Nunito;
-    margin-bottom: 10%;
-}
-
-.button-area {
-    display: flex;
-    justify-content: center;
-}
-
-.contact-field {
-    text-align: center;
-    font-family: Nunito;
-}
-
-.contact-field span {
-    display: block;
-    margin-top: 10%;
-}
-
-.media-links {
-    display: block;
-}
-
-.footer-icons {
-    display: flex;
-    justify-content: space-between;
-}
-
-.icons {
-    filter: brightness(0) invert(1);
-    height: 30px;
-    width: 30px;
-    transition: transform 0.3s ease-in-out;
-}
-
-.icons:hover {
-    transform: scale(1.35);
-}
-
-@media (max-width: 766px) {
-    .footer-container {
-        display: block;
-        text-align: center;
-        gap: 10px;
-    }
-    .contact-field {
-        margin-top: 35px;
-        margin-bottom: 35px;
-    }
-}
-
+.site-footer { position: relative; background: linear-gradient(100deg, rgba(20, 18, 42, 0.94), rgba(10, 10, 18, 0.94) 55%, rgba(40, 24, 38, 0.94)); }
+.site-footer::before { content: ""; position: absolute; inset: 0 0 auto; height: 2px; background: linear-gradient(90deg, transparent, var(--secondary-color), var(--main-color), var(--border-color), transparent); }
+.site-footer-inner { display: grid; gap: 1.5rem; padding-block: 2rem; }
+.site-footer p { margin: 0; }
+.site-footer .footer-brand { display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.5rem; font-size: 1.2rem; }
+.footer-brand img { width: 24px; height: 24px; }
+.footer-linkedin { width: 18px; height: 18px; filter: invert(1); }
+@media (min-width: 768px) { .site-footer-inner { grid-template-columns: 1fr 1fr; align-items: center; } .site-footer .hint { text-align: right; } }

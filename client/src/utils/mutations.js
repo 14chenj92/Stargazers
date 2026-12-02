@@ -1,4 +1,5 @@
 import { gql } from '@apollo/client';
+import { ENTRY_FIELDS } from './queries';
 
 export const LOGIN_USER = gql`
   mutation login($email: String!, $password: String!) {
@@ -24,35 +25,36 @@ export const ADD_USER = gql`
   }
 `;
 
-export const ADD_THOUGHT = gql`
-  mutation addThought($thoughtText: String!, $title: String!) {
-    addThought(thoughtText: $thoughtText, title: $title) {
+export const ADD_ENTRY = gql`
+  mutation addEntry($input: EntryInput!) {
+    addEntry(input: $input) {
+      ...EntryFields
+    }
+  }
+  ${ENTRY_FIELDS}
+`;
+
+export const UPDATE_ENTRY = gql`
+  mutation updateEntry($id: ID!, $input: EntryInput!) {
+    updateEntry(id: $id, input: $input) {
+      ...EntryFields
+    }
+  }
+  ${ENTRY_FIELDS}
+`;
+
+export const REMOVE_ENTRY = gql`
+  mutation removeEntry($id: ID!) {
+    removeEntry(id: $id) {
       _id
-      title
-      thoughtText
-      thoughtAuthor
-      createdAt
-      comments {
-        _id
-        commentText
-      }
     }
   }
 `;
 
-export const ADD_COMMENT = gql`
-  mutation addComment($thoughtId: ID!, $commentText: String!) {
-    addComment(thoughtId: $thoughtId, commentText: $commentText) {
-      _id
-      title
-      thoughtText
-      thoughtAuthor
-      createdAt
-      comments {
-        _id
-        commentText
-        createdAt
-      }
+export const DEMO_LOGIN = gql`
+  mutation demoLogin {
+    demoLogin {
+      token
     }
   }
 `;
