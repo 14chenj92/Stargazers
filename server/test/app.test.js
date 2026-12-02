@@ -61,3 +61,22 @@ test('production refuses to start without a JWT secret', () => {
   assert.notStrictEqual(status, 0);
   assert.match(String(stderr), /JWT_SECRET/);
 });
+
+test('logins only accept tokens signed with our secret', async () => {
+  const { authMiddleware, signToken } = require('../utils/auth');
+  const user = { _id: 'u1', username: 'ana', email: 'a@example.com' };
+  const check = (token) => authMiddleware({ req: { headers: { authorization: `Bearer ${token}` } } }).then((req) => req.user);
+  const part = (o) => Buffer.from(JSON.stringify(o)).toString('base64url');
+  const good = signToken(user);
+  assert.strictEqual((await check(good)).username, 'ana');
+  const [head, , sig] = good.split('.');
+  const tampered = [head, part({ data: { ...user, username: 'admin' }, exp: 9999999999 }), sig].join('.');
+  for (const token of [part({ alg: 'none' }) + '.' + part({ data: user }) + '.', tampered, 'nonsense']) {
+    assert.strictEqual(await check(token), undefined);
+  }
+});
+
+test('GraphQL refuses requests a browser could forge from another site', async () => {
+  const response = await fetch(`${base}/graphql?query=%7Bme%7Busername%7D%7D`);
+  assert.strictEqual(response.status, 400);
+});

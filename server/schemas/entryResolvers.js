@@ -1,4 +1,4 @@
-const { AuthenticationError, ForbiddenError, UserInputError } = require('apollo-server-express');
+const { AuthenticationError, ForbiddenError, UserInputError } = require('../utils/errors');
 const { isValidObjectId, Types } = require('mongoose');
 const { Entry, User } = require('../models');
 const { isConstellation, skyFor } = require('../utils/sky');
@@ -8,7 +8,7 @@ const EARLIEST = Date.UTC(1900, 0, 1);
 const CLOCK_SLACK = 10 * 60 * 1000;
 
 const requireUser = ({ user }) => {
-  if (!user) throw new AuthenticationError('You need to be logged in!');
+  if (!user) throw AuthenticationError('You need to be logged in!');
   return user._id;
 };
 
@@ -17,9 +17,9 @@ const requireUser = ({ user }) => {
 const requireWriter = async (context) => {
   const id = requireUser(context);
   const account = await User.findById(id);
-  if (!account) throw new AuthenticationError('You need to be logged in!');
+  if (!account) throw AuthenticationError('You need to be logged in!');
   if (account.readOnly) {
-    throw new ForbiddenError('The demo account is read-only. Sign up to keep your own log.');
+    throw ForbiddenError('The demo account is read-only. Sign up to keep your own log.');
   }
   return id;
 };
@@ -27,15 +27,15 @@ const requireWriter = async (context) => {
 const parseTime = (text) => {
   const hasZone = /T.*(Z|[+-]\d\d:\d\d)$/.test(text);
   const time = Date.parse(text);
-  if (!hasZone || Number.isNaN(time)) throw new UserInputError('Enter a valid date and time.');
-  if (time > Date.now() + CLOCK_SLACK) throw new UserInputError("You can't log something you haven't seen yet.");
-  if (time < EARLIEST) throw new UserInputError('That date is too far in the past.');
+  if (!hasZone || Number.isNaN(time)) throw UserInputError('Enter a valid date and time.');
+  if (time > Date.now() + CLOCK_SLACK) throw UserInputError("You can't log something you haven't seen yet.");
+  if (time < EARLIEST) throw UserInputError('That date is too far in the past.');
   return time;
 };
 
 const checkPlace = ({ constellation, latitude, longitude }) => {
-  if (!isConstellation(constellation)) throw new UserInputError('Choose one of the 88 constellations.');
-  if (Math.abs(latitude) > 90 || Math.abs(longitude) > 180) throw new UserInputError('That location is off the map.');
+  if (!isConstellation(constellation)) throw UserInputError('Choose one of the 88 constellations.');
+  if (Math.abs(latitude) > 90 || Math.abs(longitude) > 180) throw UserInputError('That location is off the map.');
 };
 
 // Lists every field, so nothing else in the input can reach the database.
@@ -44,8 +44,8 @@ const toDocument = (input) => {
   const time = parseTime(input.observedAt);
   const place = input.place.trim();
   const notes = (input.notes || '').trim();
-  if (!place || place.length > 80) throw new UserInputError('Place must be 1 to 80 characters.');
-  if (notes.length > 500) throw new UserInputError('Notes can be up to 500 characters.');
+  if (!place || place.length > 80) throw UserInputError('Place must be 1 to 80 characters.');
+  if (notes.length > 500) throw UserInputError('Notes can be up to 500 characters.');
   const { constellation, latitude, longitude, conditions, equipment } = input;
   return {
     constellation, latitude, longitude, conditions, equipment, place, notes,
@@ -56,7 +56,7 @@ const toDocument = (input) => {
 
 // The same answer whether an entry is missing or someone else's, so ids can't be probed.
 const found = (entry) => {
-  if (!entry) throw new UserInputError('That entry was not found.');
+  if (!entry) throw UserInputError('That entry was not found.');
   return entry;
 };
 

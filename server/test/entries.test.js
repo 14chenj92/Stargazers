@@ -1,7 +1,7 @@
 const test = require('node:test');
 const assert = require('node:assert');
 const mongoose = require('mongoose');
-const { ApolloServer } = require('apollo-server-express');
+const { ApolloServer } = require('@apollo/server');
 const { MongoMemoryServer } = require('mongodb-memory-server');
 const { typeDefs, resolvers } = require('../schemas');
 const { Entry, User } = require('../models');
@@ -12,10 +12,11 @@ let database;
 let ana;
 let ben;
 let demo;
-const apollo = new ApolloServer({ typeDefs, resolvers, context: ({ user }) => ({ user }) });
+const apollo = new ApolloServer({ typeDefs, resolvers });
 
 const run = async (query, variables, user) => {
-  const { data, errors } = await apollo.executeOperation({ query, variables }, { user });
+  const { body } = await apollo.executeOperation({ query, variables }, { contextValue: { user } });
+  const { data, errors } = body.singleResult;
   return { data, error: errors && errors[0] };
 };
 

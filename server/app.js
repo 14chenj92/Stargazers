@@ -3,7 +3,8 @@ const fs = require('fs');
 const path = require('path');
 const mongoose = require('mongoose');
 const NodeGeocoder = require('node-geocoder');
-const { ApolloServer } = require('apollo-server-express');
+const { ApolloServer } = require('@apollo/server');
+const { expressMiddleware } = require('@as-integrations/express4');
 const { typeDefs, resolvers } = require('./schemas');
 const { authMiddleware } = require('./utils/auth');
 
@@ -62,15 +63,10 @@ const createApp = async ({ locationKey, siteUrl = '' } = {}) => {
   const apollo = new ApolloServer({
     typeDefs,
     resolvers,
-    context: authMiddleware,
-    formatError: (error) => {
-      delete error.extensions?.exception; // stack traces
-      return error;
-    },
+    includeStacktraceInErrorResponses: false,
   });
   await apollo.start();
-  app.use('/graphql', requireDatabase);
-  apollo.applyMiddleware({ app });
+  app.use('/graphql', requireDatabase, expressMiddleware(apollo, { context: authMiddleware }));
 
   // Built files have their content's hash in the name, so browsers can keep them.
   app.use('/static', express.static(path.join(CLIENT, 'static'), { maxAge: '1y', immutable: true, fallthrough: false }));
