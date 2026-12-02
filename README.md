@@ -53,7 +53,7 @@ runs the server tests, also on a temporary database.
 
 ## History
 
-I built the original app, then came back to it in 2026 to replace APIs that had stopped working and to redesign it. I used Claude Code for the 2026 work, directing and reviewing the changes.
+Stargazers started in 2023 as a team project with [maxr-e](https://github.com/maxr-e), [saf1ya-c0d3z](https://github.com/saf1ya-c0d3z) and [trichau0206](https://github.com/trichau0206). In 2026 I came back to it to replace APIs that had stopped working, redesign it, and add the Sky Log and in-browser star charts. I used Claude Code for the 2026 work, directing and reviewing the changes.
 
 ## Credits
 
@@ -61,6 +61,6 @@ I built the original app, then came back to it in 2026 to replace APIs that had 
 - Moon images: [AstronomyAPI](https://astronomyapi.com)
 - Place search: [LocationIQ](https://locationiq.com), with data © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright)
 - Some icons: [SVG Repo](https://www.svgrepo.com) and [Bootstrap Icons](https://icons.getbootstrap.com)
-- Parts of the original client are © 2023 maxr-e (MIT, [license](client/LICENSE))
+- Original 2023 client © maxr-e and the Stargazers team (MIT, [license](client/LICENSE))
 
 MIT licensed. See [LICENSE](LICENSE).
