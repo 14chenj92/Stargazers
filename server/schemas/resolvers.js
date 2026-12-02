@@ -1,4 +1,4 @@
-const { AuthenticationError } = require('apollo-server-express');
+const { AuthenticationError } = require('../utils/errors');
 const { User } = require('../models');
 const { signToken } = require('../utils/auth');
 
@@ -8,7 +8,7 @@ const resolvers = {
       if (context.user) {
         return User.findOne({ _id: context.user._id });
       }
-      throw new AuthenticationError('You need to be logged in!');
+      throw AuthenticationError('You need to be logged in!');
     },
   },
 
@@ -20,20 +20,20 @@ const resolvers = {
     },
     demoLogin: async () => {
       const user = await User.findOne({ readOnly: true });
-      if (!user) throw new AuthenticationError('The demo is not set up.');
+      if (!user) throw AuthenticationError('The demo is not set up.');
       return { token: signToken(user), user };
     },
     login: async (parent, { email, password }) => {
       const user = await User.findOne({ email });
 
       if (!user) {
-        throw new AuthenticationError('No user found with this email address');
+        throw AuthenticationError('Incorrect credentials');
       }
 
       const correctPw = await user.isCorrectPassword(password);
 
       if (!correctPw) {
-        throw new AuthenticationError('Incorrect credentials');
+        throw AuthenticationError('Incorrect credentials');
       }
 
       const token = signToken(user);

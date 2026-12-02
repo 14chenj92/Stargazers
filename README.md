@@ -19,7 +19,7 @@ Explore the night sky: star charts for all 88 constellations, the moon on any da
 
 ## Built with
 
-React, Apollo Client and SVG in the browser. Node, Express, Apollo Server (GraphQL) and MongoDB on the server, with JWT logins.
+React 18, Vite, Apollo Client and SVG in the browser. Node, Express, Apollo Server 5 (GraphQL) and MongoDB on the server, with JWT logins.
 
 ## How it works
 

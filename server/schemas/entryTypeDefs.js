@@ -1,6 +1,5 @@
-const { gql } = require('apollo-server-express');
 
-module.exports = gql`
+module.exports = `#graphql
   enum Conditions {
     CLEAR
     HAZY

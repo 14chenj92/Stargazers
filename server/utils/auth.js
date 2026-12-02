@@ -9,7 +9,7 @@ if (!process.env.JWT_SECRET && process.env.NODE_ENV === 'production') {
 const expiration = '2h';
 
 module.exports = {
-  authMiddleware: function ({ req }) {
+  authMiddleware: async function ({ req }) {
     let token = req.headers.authorization;
 
     if (req.headers.authorization) {
