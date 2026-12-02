@@ -69,7 +69,7 @@ const createApp = async ({ locationKey, siteUrl = '' } = {}) => {
   app.use('/graphql', requireDatabase, expressMiddleware(apollo, { context: authMiddleware }));
 
   // Built files have their content's hash in the name, so browsers can keep them.
-  app.use('/static', express.static(path.join(CLIENT, 'static'), { maxAge: '1y', immutable: true, fallthrough: false }));
+  app.use('/assets', express.static(path.join(CLIENT, 'assets'), { maxAge: '1y', immutable: true, fallthrough: false }));
   app.use(express.static(CLIENT, { index: false }));
 
   const page = loadPage(siteUrl);
