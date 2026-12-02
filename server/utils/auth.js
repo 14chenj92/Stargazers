@@ -1,11 +1,16 @@
+const crypto = require('crypto');
 const jwt = require('jsonwebtoken');
 
-const secret = 'mysecretssshhhhhhh';
+// Without a fixed secret everyone is logged out on restart, which is fine locally but not live.
+const secret = process.env.JWT_SECRET || crypto.randomBytes(32).toString('hex');
+if (!process.env.JWT_SECRET && process.env.NODE_ENV === 'production') {
+  throw new Error('JWT_SECRET must be set in production.');
+}
 const expiration = '2h';
 
 module.exports = {
   authMiddleware: function ({ req }) {
-    let token = req.body.token || req.query.token || req.headers.authorization;
+    let token = req.headers.authorization;
 
     if (req.headers.authorization) {
       token = token.split(' ').pop().trim();
@@ -16,7 +21,7 @@ module.exports = {
     }
 
     try {
-      const { data } = jwt.verify(token, secret, { maxAge: expiration });
+      const { data } = jwt.verify(token, secret, { algorithms: ['HS256'], maxAge: expiration });
       req.user = data;
     } catch {
       console.log('Invalid token');

@@ -57,4 +57,10 @@ const seedDemo = async () => {
   return user;
 };
 
-module.exports = { seedDemo };
+// For startup: leaves an existing demo alone.
+const ensureDemo = async () => {
+  const user = await User.findOne({ email: EMAIL, readOnly: true });
+  if (!user || !(await Entry.exists({ user: user._id }))) await seedDemo();
+};
+
+module.exports = { ensureDemo, seedDemo };

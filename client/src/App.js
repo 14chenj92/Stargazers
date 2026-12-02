@@ -13,6 +13,7 @@ import Login from "./pages/Login";
 import MoonPhases from "./pages/MoonPhases";
 import Homepage from "./pages/Homepage";
 import NotFound from "./pages/NotFound";
+import Demo from "./pages/Demo";
 
 import Navbar from "./components/Navbar";
 import Footer from "./components/Footer";
@@ -54,6 +55,7 @@ const TITLES = {
   "/starcharts": "Star Charts",
   "/login": "Log in",
   "/signup": "Sign up",
+  "/demo": "Demo",
   "/log": "Sky Log",
 };
 
@@ -84,6 +86,7 @@ function App() {
             <Route path="/horoscopes" element={<Horoscopes />} />
             <Route path="/moonphases" element={<MoonPhases />} />
             <Route path="/starcharts" element={<StarCharts />} />
+            <Route path="/demo" element={<Demo />} />
             <Route path="*" element={<NotFound />} />
           </Routes>
           </Suspense>

@@ -5,7 +5,7 @@ const { ApolloServer } = require('apollo-server-express');
 const { MongoMemoryServer } = require('mongodb-memory-server');
 const { typeDefs, resolvers } = require('../schemas');
 const { Entry, User } = require('../models');
-const { seedDemo } = require('../seeders/demo');
+const { ensureDemo, seedDemo } = require('../seeders/demo');
 
 // A throwaway local database. Nothing here reads the real connection settings.
 let database;
@@ -238,4 +238,14 @@ test('demoLogin opens an account that cannot write', async () => {
   assert.strictEqual(data.demoLogin.user.readOnly, true);
   const { error } = await run(ADD, { input: input() }, { _id: String(_id), readOnly: false });
   assert.strictEqual(error.extensions.code, 'FORBIDDEN');
+});
+
+test('startup adds the demo once and then leaves it alone', async () => {
+  await User.deleteMany({ readOnly: true });
+  await ensureDemo();
+  const first = await User.findOne({ readOnly: true });
+  const ids = (await Entry.find({ user: first._id })).map(({ _id }) => String(_id));
+  await ensureDemo();
+  assert.strictEqual(await User.countDocuments({ readOnly: true }), 1);
+  assert.deepStrictEqual((await Entry.find({ user: first._id })).map(({ _id }) => String(_id)), ids);
 });

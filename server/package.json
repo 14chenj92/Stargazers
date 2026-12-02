@@ -23,7 +23,6 @@
     "node-geocoder": "^4.2.0"
   },
   "devDependencies": {
-    "@babel/plugin-proposal-private-property-in-object": "^7.21.11",
     "mongodb-memory-server": "^10.4.3",
     "nodemon": "^2.0.3"
   }

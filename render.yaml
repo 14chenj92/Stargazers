@@ -1,0 +1,21 @@
+services:
+  - type: web
+    name: stargazers
+    runtime: node
+    plan: free
+    branch: main
+    buildCommand: npm ci --include=dev --prefix client && npm run build --prefix client && npm ci --omit=dev --prefix server
+    startCommand: node server/server.js
+    healthCheckPath: /healthz
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: NODE_VERSION
+        value: 24.14.1
+      - key: JWT_SECRET
+        generateValue: true
+      # Filled in on the Render dashboard, never here.
+      - key: MONGO_URI_ATLAS
+        sync: false
+      - key: LOCATIONIQ_KEY
+        sync: false

@@ -1,51 +1,21 @@
 {
-  "name": "star-grazers",
-  "version": "0.1.0",
+  "name": "stargazers",
+  "version": "1.0.0",
   "private": true,
-  "main": "server/server.js",
-  "dependencies": {
-    "@testing-library/jest-dom": "^5.16.5",
-    "@testing-library/react": "^13.4.0",
-    "@testing-library/user-event": "^13.5.0",
-    "axios": "^1.4.0",
-    "eslint-plugin-react-hooks": "^5.1.0-beta-26f2496093-20240514",
-    "node-geocoder": "^4.2.0",
-    "react": "^18.2.0",
-    "react-dom": "^18.2.0",
-    "react-scripts": "5.0.1",
-    "web-vitals": "^2.1.4"
+  "license": "MIT",
+  "engines": {
+    "node": ">=22"
   },
   "scripts": {
     "start": "node server/server.js",
-    "develop": "concurrently \"cd server && npm run watch\" \"cd client && npm start\"",
-    "install": "cd server && npm i && cd ../client && npm i",
-    "dev:local": "concurrently \"cd server && npm run dev:local\" \"cd client && npm start\"",
-    "seed": "cd server && npm run seed",
-    "build": "cd client && npm run build"
+    "postinstall": "npm ci --prefix server && npm ci --prefix client",
+    "develop": "concurrently \"npm run watch --prefix server\" \"npm start --prefix client\"",
+    "dev:local": "concurrently \"npm run dev:local --prefix server\" \"npm start --prefix client\"",
+    "seed": "npm run seed --prefix server",
+    "test": "npm test --prefix server",
+    "build": "npm run build --prefix client"
   },
-  "eslintConfig": {
-    "extends": [
-      "react-app",
-      "react-app/jest"
-    ]
-  },
-  "browserslist": {
-    "production": [
-      ">0.2%",
-      "not dead",
-      "not op_mini all"
-    ],
-    "development": [
-      "last 1 chrome version",
-      "last 1 firefox version",
-      "last 1 safari version"
-    ]
-  },
-  "keywords": [],
-  "author": "",
-  "license": "ISC",
   "devDependencies": {
-    "@babel/plugin-proposal-private-property-in-object": "^7.21.11",
     "concurrently": "^5.1.0"
   }
 }
